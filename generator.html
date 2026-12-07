@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Generator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #10131f;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #1b2032;
+            padding: 40px;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #929bb3;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .password-display {
+            background: #101525;
+            border: 1px solid #343c55;
+            border-radius: 10px;
+            padding: 18px;
+            font-size: 22px;
+            letter-spacing: 3px;
+            font-family: monospace;
+            color: #8b9cff;
+            margin-bottom: 20px;
+            word-break: break-all;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .length-indicator {
+    color: #929bb3;
+    font-size: 13px;
+    margin-top: -10px;
+    margin-bottom: 20px;
+}
+
+.options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    text-align: left;
+    margin-bottom: 25px;
+}
+
+.options label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #c5cbe0;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.options input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #667eea;
+    cursor: pointer;
+}
+
+.copy-button {
+    margin-top: 12px;
+    background: #293149;
+    border: 1px solid #414c68;
+    color: #c5cbe0;
+}
+
+.copy-button:hover {
+    background: #37425e;
+    box-shadow: none;
+}
+
+.length-control {
+    margin-bottom: 25px;
+    text-align: left;
+}
+
+.length-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    color: #c5cbe0;
+    font-size: 14px;
+}
+
+#lengthValue {
+    color: #8b9cff;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+#passwordLength {
+    width: 100%;
+    accent-color: #667eea;
+    cursor: pointer;
+}
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Password Generator</h1>
+        <p class="subtitle">Genereer een willekeurig wachtwoord</p>
+
+        <div class="options">
+    <label>
+        <input type="checkbox" id="uppercase">
+        Hoofdletters
+    </label>
+
+    <label>
+        <input type="checkbox" id="lowercase" checked>
+        Kleine letters
+    </label>
+
+    <label>
+        <input type="checkbox" id="numbers">
+        Cijfers
+    </label>
+
+    <label>
+        <input type="checkbox" id="symbols">
+        Symbolen
+    </label>
+</div>
+
+<div class="length-control">
+    <div class="length-header">
+        <label for="passwordLength">Wachtwoordlengte</label>
+        <span id="lengthValue">12</span>
+    </div>
+
+    <input
+        type="range"
+        id="passwordLength"
+        min="8"
+        max="32"
+        value="12"
+        oninput="updateLength()"
+    >
+</div>
+
+        <div class="password-display" id="password">
+            abcdefghijkl
+        </div>
+
+        <p class="length-indicator" id="lengthIndicator">
+            Lengte: 12 karakters
+        </p>
+
+        <button onclick="generatePassword()">
+            Genereer wachtwoord
+        </button>
+        <button class="copy-button" onclick="copyPassword()">
+     Kopieer wachtwoord
+</button>
+    </div>
+
+    <script>
+        
+function generatePassword() {
+    let characters = "";
+
+    if (document.getElementById("uppercase").checked) {
+        characters += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    }
+
+    if (document.getElementById("lowercase").checked) {
+        characters += "abcdefghijklmnopqrstuvwxyz";
+    }
+
+    if (document.getElementById("numbers").checked) {
+        characters += "0123456789";
+    }
+
+    if (document.getElementById("symbols").checked) {
+        characters += "!@#$%^&*()_+-=[]{}|;:,.<>?";
+    }
+
+    // Controleer of minimaal één optie geselecteerd is
+    if (characters === "") {
+        document.getElementById("password").textContent =
+            "Selecteer een optie";
+
+        document.getElementById("lengthIndicator").textContent =
+            "Lengte: 0 karakters";
+
+        return;
+    }
+
+    let password = "";
+
+    const passwordLength = Number(
+    document.getElementById("passwordLength").value
+);
+
+for (let i = 0; i < passwordLength; i++) {
+        const randomIndex = Math.floor(
+            Math.random() * characters.length
+        );
+
+        password += characters[randomIndex];
+    }
+
+    document.getElementById("password").textContent = password;
+
+    document.getElementById("lengthIndicator").textContent =
+        `Lengte: ${password.length} karakters`;
+}
+
+function copyPassword() {
+    const password = document.getElementById("password").textContent;
+
+    if (!password || password === "Selecteer een optie") {
+        return;
+    }
+
+    navigator.clipboard.writeText(password);
+
+    const button = document.querySelector(".copy-button");
+    button.textContent = "Gekopieerd!";
+
+    setTimeout(() => {
+        button.textContent = "Kopieer wachtwoord";
+    }, 1500);
+}
+
+function updateLength() {
+    const length = document.getElementById("passwordLength").value;
+
+    document.getElementById("lengthValue").textContent = length;
+}
+    </script>
+
+</body>
+</html>

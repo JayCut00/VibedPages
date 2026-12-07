@@ -1,0 +1,954 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FocusFlow - Pomodoro Timer</title>
+
+<style>
+:root {
+    --background: #11151c;
+    --surface: #1c2430;
+    --surface-light: #273344;
+    --border: #354357;
+    --primary: #65a2f5;
+    --success: #4ade80;
+    --danger: #f87171;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 50% 15%, #24354b 0%, transparent 45%),
+        var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px 16px;
+}
+
+.app {
+    width: 100%;
+    max-width: 700px;
+    text-align: center;
+}
+
+.header {
+    margin-bottom: 30px;
+}
+
+.logo {
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+h1 {
+    font-size: 32px;
+    margin-bottom: 9px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* Status */
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    margin-bottom: 25px;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--danger);
+    transition: 0.4s;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: currentColor;
+    border-radius: 50%;
+}
+
+.status.focus {
+    color: var(--primary);
+}
+
+.status.break {
+    color: var(--success);
+}
+
+.status.paused {
+    color: var(--muted);
+}
+
+/* Timer */
+
+.timer-card {
+    background: linear-gradient(145deg, #242e3b, #1a222d);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 50px 25px 42px;
+    margin-bottom: 22px;
+    box-shadow:
+        0 0 20px rgba(248, 113, 113, 0.15),
+        0 0 45px rgba(248, 113, 113, 0.08);
+    transition: box-shadow 0.5s ease, border-color 0.5s ease;
+}
+
+.timer-card.focus-active {
+    border-color: var(--primary);
+    box-shadow:
+        0 0 25px rgba(101, 162, 245, 0.3),
+        0 0 60px rgba(101, 162, 245, 0.18);
+}
+
+.timer-card.break-mode {
+    border-color: var(--danger);
+    box-shadow:
+        0 0 25px rgba(248, 113, 113, 0.3),
+        0 0 60px rgba(248, 113, 113, 0.18);
+}
+
+.timer-card.long-break {
+    border-color: #c084fc;
+    box-shadow:
+        0 0 25px rgba(192, 132, 252, 0.3),
+        0 0 60px rgba(192, 132, 252, 0.18);
+}
+
+.timer-label {
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+.timer {
+    font-size: clamp(80px, 17vw, 130px);
+    font-weight: 700;
+    letter-spacing: -5px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    margin-bottom: 30px;
+    transition: color 0.4s;
+}
+
+.progress-container {
+    width: 100%;
+    max-width: 430px;
+    height: 7px;
+    background: #394555;
+    border-radius: 10px;
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--danger);
+    border-radius: 10px;
+    transition: width 0.3s linear, background 0.4s;
+}
+
+.focus-active .progress-bar {
+    background: var(--primary);
+}
+
+.long-break .progress-bar {
+    background: #c084fc;
+}
+
+/* Controls */
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+button {
+    border: none;
+    border-radius: 12px;
+    padding: 15px 25px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s, opacity 0.2s;
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.start-button {
+    background: var(--primary);
+    color: #101923;
+    min-width: 140px;
+}
+
+.start-button:hover:not(:disabled) {
+    background: #82b4fa;
+}
+
+.pause-button,
+.reset-button {
+    background: var(--surface-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+/* Statistics */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    transition: 0.3s;
+}
+
+.stat-card:hover {
+    background: var(--surface-light);
+    transform: translateY(-2px);
+}
+
+.stat-number {
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Session indicators */
+
+.session-progress {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.session-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--surface-light);
+    border: 2px solid var(--border);
+    transition: 0.3s;
+}
+
+.session-dot.completed {
+    background: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 0 0 12px rgba(101, 162, 245, 0.5);
+}
+
+/* Settings */
+
+.settings {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    text-align: left;
+}
+
+.settings h2 {
+    font-size: 16px;
+    margin-bottom: 18px;
+}
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.setting label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+select {
+    width: 100%;
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 12px;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+}
+
+select:focus {
+    border-color: var(--primary);
+}
+
+.settings-note {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 15px;
+    line-height: 1.5;
+}
+
+/* Notification toggle */
+
+.notification-setting {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+.notification-setting span {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.toggle {
+    width: 43px;
+    height: 24px;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: #465366;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.toggle-slider::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+.toggle input:checked + .toggle-slider {
+    background: var(--primary);
+}
+
+.toggle input:checked + .toggle-slider::before {
+    transform: translateX(19px);
+}
+
+.footer {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 22px;
+}
+
+@media (max-width: 500px) {
+    .timer-card {
+        padding: 40px 15px 35px;
+    }
+
+    .controls {
+        gap: 8px;
+    }
+
+    button {
+        padding: 14px 12px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .start-button {
+        min-width: 0;
+    }
+
+    h1 {
+        font-size: 27px;
+    }
+
+    .settings-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="app">
+
+    <header class="header">
+        <div class="logo">FocusFlow</div>
+        <h1>Time to focus.</h1>
+        <p class="subtitle">Werk geconcentreerd. Neem bewust pauze.</p>
+    </header>
+
+    <div class="status" id="status">
+        <span class="status-dot"></span>
+        <span id="statusText">Klaar om te focussen</span>
+    </div>
+
+    <section class="timer-card" id="timerCard">
+        <div class="timer-label" id="timerLabel">Werksessie</div>
+        <div class="timer" id="timer">25:00</div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </section>
+
+    <div class="controls">
+        <button class="start-button" id="startButton">▶ Start</button>
+        <button class="pause-button" id="pauseButton" disabled>Ⅱ Pauze</button>
+        <button class="reset-button" id="resetButton">↻ Reset</button>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-number" id="completedSessions">0</div>
+            <div class="stat-label">Pomodoro's vandaag</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-number" id="remainingSessions">4</div>
+            <div class="stat-label">Tot lange pauze</div>
+        </div>
+    </div>
+
+    <div class="session-progress" id="sessionProgress">
+        <div class="session-dot"></div>
+        <div class="session-dot"></div>
+        <div class="session-dot"></div>
+        <div class="session-dot"></div>
+    </div>
+
+    <section class="settings">
+        <h2>⚙️ Timer instellingen</h2>
+
+        <div class="settings-grid">
+            <div class="setting">
+                <label for="workDuration">Werktijd</label>
+                <select id="workDuration">
+                    <option value="25">25 minuten</option>
+                    <option value="15">15 minuten</option>
+                    <option value="10">10 minuten</option>
+                </select>
+            </div>
+
+            <div class="setting">
+                <label for="breakDuration">Korte pauze</label>
+                <select id="breakDuration">
+                    <option value="5">5 minuten</option>
+                    <option value="10">10 minuten</option>
+                </select>
+            </div>
+        </div>
+
+        <p class="settings-note">
+            Na iedere 4 voltooide werksessies volgt automatisch
+            een lange pauze van 15 minuten.
+        </p>
+
+        <div class="notification-setting">
+            <span>🔔 Browsernotificaties</span>
+
+            <label class="toggle">
+                <input type="checkbox" id="notificationToggle">
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+    </section>
+
+    <div class="footer">
+        FocusFlow · Kleine stappen, grote resultaten.
+    </div>
+
+</main>
+
+<script>
+// ==========================================
+// INSTELLINGEN
+// ==========================================
+
+const LONG_BREAK_TIME = 15 * 60;
+const STORAGE_KEY = "focusflow_data";
+
+let workTime = 25 * 60;
+let breakTime = 5 * 60;
+
+let currentMode = "work";
+let timeLeft = workTime;
+let isRunning = false;
+let endTime = null;
+let timerInterval = null;
+
+let notificationEnabled = false;
+let completedSessions = 0;
+
+// ==========================================
+// ELEMENTEN
+// ==========================================
+
+const timerElement = document.getElementById("timer");
+const timerLabel = document.getElementById("timerLabel");
+const timerCard = document.getElementById("timerCard");
+const statusElement = document.getElementById("status");
+const statusText = document.getElementById("statusText");
+const progressBar = document.getElementById("progressBar");
+
+const startButton = document.getElementById("startButton");
+const pauseButton = document.getElementById("pauseButton");
+const resetButton = document.getElementById("resetButton");
+
+const sessionsElement = document.getElementById("completedSessions");
+const remainingElement = document.getElementById("remainingSessions");
+const sessionProgress = document.getElementById("sessionProgress");
+
+const workSelect = document.getElementById("workDuration");
+const breakSelect = document.getElementById("breakDuration");
+const notificationToggle = document.getElementById("notificationToggle");
+
+// ==========================================
+// OPSLAAN EN LADEN
+// ==========================================
+
+function getToday() {
+    return new Date().toLocaleDateString("en-CA");
+}
+
+function loadData() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+        if (saved && saved.date === getToday()) {
+            completedSessions = Number(saved.completedSessions) || 0;
+            workTime = Number(saved.workTime) || 25 * 60;
+            breakTime = Number(saved.breakTime) || 5 * 60;
+            notificationEnabled = saved.notificationEnabled === true;
+        } else {
+            completedSessions = 0;
+        }
+    } catch (error) {
+        completedSessions = 0;
+    }
+
+    if (![10, 15, 25].includes(workTime / 60)) {
+        workTime = 25 * 60;
+    }
+
+    if (![5, 10].includes(breakTime / 60)) {
+        breakTime = 5 * 60;
+    }
+
+    workSelect.value = workTime / 60;
+    breakSelect.value = breakTime / 60;
+    notificationToggle.checked = notificationEnabled;
+
+    timeLeft = workTime;
+}
+
+function saveData() {
+    const data = {
+        date: getToday(),
+        completedSessions,
+        workTime,
+        breakTime,
+        notificationEnabled
+    };
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+// ==========================================
+// TIJD WEERGEVEN
+// ==========================================
+
+function formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    return String(minutes).padStart(2, "0") + ":" +
+           String(remainingSeconds).padStart(2, "0");
+}
+
+function getTotalTime() {
+    if (currentMode === "work") return workTime;
+    if (currentMode === "longBreak") return LONG_BREAK_TIME;
+    return breakTime;
+}
+
+function updateDisplay() {
+    timerElement.textContent = formatTime(timeLeft);
+
+    const totalTime = getTotalTime();
+    const progress = ((totalTime - timeLeft) / totalTime) * 100;
+
+    progressBar.style.width = progress + "%";
+
+    timerCard.classList.remove(
+        "focus-active",
+        "break-mode",
+        "long-break"
+    );
+
+    statusElement.classList.remove("focus", "break", "paused");
+
+    if (currentMode === "work") {
+        timerLabel.textContent = "Werksessie";
+
+        if (isRunning) {
+            timerCard.classList.add("focus-active");
+            statusElement.classList.add("focus");
+            statusText.textContent = "Focus - Aan het werk";
+        } else if (timeLeft === workTime) {
+            statusText.textContent = "Klaar om te focussen";
+        } else {
+            statusElement.classList.add("paused");
+            statusText.textContent = "Gepauzeerd";
+        }
+
+    } else if (currentMode === "break") {
+        timerLabel.textContent = "Korte pauze";
+        timerCard.classList.add("break-mode");
+        statusElement.classList.add("break");
+
+        statusText.textContent = isRunning
+            ? "Pauze - Even ontspannen"
+            : "Korte pauze gepauzeerd";
+
+    } else {
+        timerLabel.textContent = "Lange pauze";
+        timerCard.classList.add("long-break");
+        statusElement.classList.add("break");
+
+        statusText.textContent = isRunning
+            ? "Lange pauze - Tijd om op te laden"
+            : "Lange pauze gepauzeerd";
+    }
+
+    sessionsElement.textContent = completedSessions;
+
+    const remainder = completedSessions % 4;
+    remainingElement.textContent = remainder === 0 ? 4 : 4 - remainder;
+
+    updateSessionProgress();
+    updateButtons();
+}
+
+function updateSessionProgress() {
+    const dots = sessionProgress.querySelectorAll(".session-dot");
+    const completedInCycle = completedSessions % 4;
+
+    dots.forEach((dot, index) => {
+        dot.classList.toggle("completed", index < completedInCycle);
+    });
+}
+
+function updateButtons() {
+    startButton.disabled = isRunning;
+    pauseButton.disabled = !isRunning;
+
+    startButton.textContent = isRunning ? "▶ Bezig" : "▶ Start";
+}
+
+// ==========================================
+// GELUID EN NOTIFICATIES
+// ==========================================
+
+function playSound() {
+    try {
+        const audioContext = new (
+            window.AudioContext || window.webkitAudioContext
+        )();
+
+        const frequencies = [660, 880, 660];
+
+        frequencies.forEach((frequency, index) => {
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+
+            oscillator.frequency.value = frequency;
+            oscillator.type = "sine";
+
+            const start = audioContext.currentTime + index * 0.25;
+
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(0.2, start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.2);
+
+            oscillator.start(start);
+            oscillator.stop(start + 0.22);
+        });
+
+    } catch (error) {
+        console.log("Geluid kon niet worden afgespeeld.", error);
+    }
+}
+
+async function requestNotificationPermission() {
+    if (!("Notification" in window)) {
+        notificationEnabled = false;
+        notificationToggle.checked = false;
+        alert("Browsernotificaties worden niet ondersteund.");
+        return;
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if (permission === "granted") {
+        notificationEnabled = true;
+    } else {
+        notificationEnabled = false;
+        notificationToggle.checked = false;
+        alert("Geen toestemming voor browsernotificaties.");
+    }
+
+    saveData();
+}
+
+function sendNotification(title, message) {
+    if (
+        notificationEnabled &&
+        "Notification" in window &&
+        Notification.permission === "granted"
+    ) {
+        new Notification(title, {
+            body: message,
+            icon: ""
+        });
+    }
+}
+
+function notifyPhaseComplete() {
+    playSound();
+
+    if (currentMode === "work") {
+        sendNotification(
+            "Werksessie afgerond! 🎉",
+            "Goed gewerkt. Tijd voor een pauze."
+        );
+    } else {
+        sendNotification(
+            "Pauze voorbij!",
+            "Je bent klaar voor de volgende focussessie."
+        );
+    }
+}
+
+// ==========================================
+// TIMER
+// ==========================================
+
+function startTimer() {
+    if (isRunning) return;
+
+    if (
+        notificationEnabled &&
+        "Notification" in window &&
+        Notification.permission !== "granted"
+    ) {
+        notificationEnabled = false;
+        notificationToggle.checked = false;
+        saveData();
+    }
+
+    isRunning = true;
+    endTime = Date.now() + timeLeft * 1000;
+
+    timerInterval = setInterval(tick, 200);
+
+    updateDisplay();
+}
+
+function tick() {
+    const remaining = Math.ceil((endTime - Date.now()) / 1000);
+
+    timeLeft = Math.max(0, remaining);
+
+    updateDisplay();
+
+    if (timeLeft <= 0) {
+        completePhase();
+    }
+}
+
+function completePhase() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    isRunning = false;
+
+    notifyPhaseComplete();
+
+    if (currentMode === "work") {
+        completedSessions++;
+        saveData();
+
+        // Elke vierde sessie krijgt een lange pauze
+        if (completedSessions % 4 === 0) {
+            currentMode = "longBreak";
+            timeLeft = LONG_BREAK_TIME;
+        } else {
+            currentMode = "break";
+            timeLeft = breakTime;
+        }
+
+        updateDisplay();
+
+        // Pauze automatisch starten
+        startTimer();
+
+    } else {
+        // Na een pauze terug naar de werksessie
+        currentMode = "work";
+        timeLeft = workTime;
+
+        updateDisplay();
+    }
+}
+
+function pauseTimer() {
+    if (!isRunning) return;
+
+    timeLeft = Math.max(
+        0,
+        Math.ceil((endTime - Date.now()) / 1000)
+    );
+
+    clearInterval(timerInterval);
+    timerInterval = null;
+
+    isRunning = false;
+
+    updateDisplay();
+}
+
+function resetTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+
+    isRunning = false;
+    currentMode = "work";
+    timeLeft = workTime;
+    endTime = null;
+
+    updateDisplay();
+}
+
+// ==========================================
+// INSTELLINGEN
+// ==========================================
+
+workSelect.addEventListener("change", () => {
+    workTime = Number(workSelect.value) * 60;
+
+    if (!isRunning && currentMode === "work") {
+        timeLeft = workTime;
+    }
+
+    saveData();
+    updateDisplay();
+});
+
+breakSelect.addEventListener("change", () => {
+    breakTime = Number(breakSelect.value) * 60;
+
+    if (!isRunning && currentMode === "break") {
+        timeLeft = breakTime;
+    }
+
+    saveData();
+    updateDisplay();
+});
+
+notificationToggle.addEventListener("change", async () => {
+    if (notificationToggle.checked) {
+        await requestNotificationPermission();
+    } else {
+        notificationEnabled = false;
+        saveData();
+    }
+});
+
+// ==========================================
+// EVENT LISTENERS
+// ==========================================
+
+startButton.addEventListener("click", startTimer);
+pauseButton.addEventListener("click", pauseTimer);
+resetButton.addEventListener("click", resetTimer);
+
+// ==========================================
+// INITIALISATIE
+// ==========================================
+
+loadData();
+updateDisplay();
+
+</script>
+
+</body>
+</html>

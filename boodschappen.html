@@ -1,0 +1,1189 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#15191F">
+    <title>Boodschappenlijst | Shopping Manager</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: #15191F;
+            --surface: #202630;
+            --surface-light: #293441;
+            --surface-hover: #303B49;
+            --border: #354151;
+            --primary: #65A2F5;
+            --primary-hover: #82B5FA;
+            --text: #F1F5F9;
+            --text-secondary: #AAB4C2;
+            --text-muted: #8995A5;
+            --danger: #F87171;
+            --success: #65C99A;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 30px 16px;
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        button, input, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 9px;
+            transition: background 0.2s, transform 0.2s, color 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .app {
+            width: 100%;
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 32px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+        }
+
+        /* HEADER */
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .eyebrow {
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 8px 0;
+            font-size: 30px;
+            letter-spacing: -0.8px;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .header-icon {
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            font-size: 25px;
+        }
+
+        /* FORMULIER */
+
+        .input-section {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 140px 110px;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .product-input,
+        .supermarket-input,
+        .quantity-input,
+        .product-supermarket {
+            min-width: 0;
+            padding: 13px;
+            color: var(--text);
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            outline: none;
+        }
+
+        .product-input:focus,
+        .supermarket-input:focus,
+        .quantity-input:focus,
+        .product-supermarket:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(101, 162, 245, 0.12);
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        select option {
+            color: #F1F5F9;
+            background: #293441;
+        }
+
+        .add-button {
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        padding: 0 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        }
+
+        .add-button:hover {
+            background: #5B91E0;
+        }
+
+        /* VOORTGANG */
+
+        .progress-section {
+            padding: 20px;
+            margin-bottom: 28px;
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 13px;
+            font-size: 13px;
+        }
+
+        .progress-label {
+            color: var(--text-secondary);
+        }
+
+        .progress-percentage {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            height: 8px;
+            overflow: hidden;
+            background: #414C5B;
+            border-radius: 20px;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #477DCE, #65A2F5);
+            border-radius: 20px;
+            transition: width 0.35s ease;
+        }
+
+        /* LIJST HEADER */
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .list-header h2 {
+            margin: 0;
+            font-size: 19px;
+        }
+
+        .list-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .action-button {
+            padding: 9px 12px;
+            color: var(--text-secondary);
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        .action-button:hover:not(:disabled) {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .delete-all-button:hover:not(:disabled) {
+            color: var(--danger);
+            border-color: var(--danger);
+            background: rgba(248, 113, 113, 0.08);
+        }
+
+        .action-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* SUPERMARKT GROEPEN */
+
+        .supermarket-group {
+            margin-bottom: 22px;
+            overflow: hidden;
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .supermarket-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 15px 17px;
+            background: #303B49;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .supermarket-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .supermarket-icon {
+            font-size: 20px;
+        }
+
+        .supermarket-count {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .supermarket-products {
+            padding: 8px 12px;
+        }
+
+        /* PRODUCTEN */
+
+        .product-item {
+            display: grid;
+            grid-template-columns: 22px minmax(0, 1fr) 85px 125px 34px;
+            align-items: center;
+            gap: 12px;
+            min-height: 65px;
+            padding: 10px 5px;
+            border-bottom: 1px solid var(--border);
+            animation: appear 0.2s ease;
+        }
+
+        .product-item:last-child {
+            border-bottom: none;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .product-checkbox {
+            width: 19px;
+            height: 19px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .product-name {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .product-item.completed .product-name {
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+
+        /* HOEVEELHEID */
+
+        .quantity-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .field-label {
+            color: var(--text-muted);
+            font-size: 10px;
+        }
+
+        .quantity-input {
+            width: 100%;
+            padding: 8px 5px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* SUPERMARKT SELECTIE */
+
+        .product-supermarket {
+            width: 100%;
+            padding: 8px 5px;
+            font-size: 12px;
+        }
+
+        /* VERWIJDERKNOP */
+
+        .delete-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            color: var(--text-muted);
+            background: transparent;
+            font-size: 21px;
+        }
+
+        .delete-button:hover {
+            color: var(--danger);
+            background: rgba(248, 113, 113, 0.12);
+        }
+
+        /* LEGE LIJST */
+
+        .empty-state {
+            padding: 45px 15px;
+            text-align: center;
+            background: var(--surface-light);
+            border: 1px dashed #465366;
+            border-radius: 12px;
+        }
+
+        .empty-icon {
+            margin-bottom: 15px;
+            font-size: 38px;
+        }
+
+        .empty-state strong {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 15px;
+        }
+
+        .empty-state p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 25px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .storage-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .storage-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--success);
+            border-radius: 50%;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 650px) {
+            body {
+                padding: 12px;
+            }
+
+            .app {
+                margin: 10px auto;
+                padding: 22px 16px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .input-section {
+                grid-template-columns: minmax(0, 1fr) 120px;
+            }
+
+            .product-input {
+                grid-column: 1 / -1;
+            }
+
+            .add-button {
+                min-height: 46px;
+            }
+
+            .product-item {
+                grid-template-columns: 22px minmax(0, 1fr) 65px 34px;
+                gap: 9px;
+            }
+
+            .quantity-wrapper {
+                grid-column: 3;
+                grid-row: 1;
+            }
+
+            .product-supermarket {
+                grid-column: 2 / 4;
+                grid-row: 2;
+            }
+
+            .delete-button {
+                grid-column: 4;
+                grid-row: 1;
+            }
+
+            .product-checkbox {
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            .product-name {
+                grid-column: 2;
+                grid-row: 1;
+            }
+
+            .product-item {
+                padding: 12px 5px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .header-icon {
+                width: 44px;
+                height: 44px;
+                font-size: 20px;
+            }
+
+            .list-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .list-actions {
+                width: 100%;
+            }
+
+            .action-button {
+                flex: 1;
+            }
+
+            .footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+
+    <header class="header">
+        <div>
+            <div class="eyebrow">Shopping Manager</div>
+            <h1>Boodschappenlijst</h1>
+            <p class="subtitle">
+                Alles wat je nodig hebt, overzichtelijk op één plek.
+            </p>
+        </div>
+
+        <div class="header-icon">🛒</div>
+    </header>
+
+    <!-- PRODUCT TOEVOEGEN -->
+
+    <form class="input-section" id="productForm">
+
+        <input
+            type="text"
+            class="product-input"
+            id="productInput"
+            placeholder="Bijvoorbeeld: koffie..."
+            autocomplete="off"
+            maxlength="80"
+            required
+        >
+
+        <select
+            class="supermarket-input"
+            id="supermarketInput"
+            aria-label="Kies supermarkt"
+        >
+            <option value="Aldi">Aldi</option>
+            <option value="PLUS">PLUS</option>
+        </select>
+
+        <button type="submit" class="add-button">
+            + Toevoegen
+        </button>
+
+    </form>
+
+    <!-- VOORTGANG -->
+
+    <section class="progress-section">
+
+        <div class="progress-info">
+            <span class="progress-label" id="progressText">
+                0 van 0 producten gekocht
+            </span>
+
+            <span class="progress-percentage" id="progressPercentage">
+                0%
+            </span>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+    </section>
+
+    <!-- BOODSCHAPPENLIJST -->
+
+    <section>
+
+        <div class="list-header">
+            <h2>Mijn producten</h2>
+
+            <div class="list-actions">
+                <button
+                    class="action-button"
+                    id="clearCompleted"
+                    type="button"
+                    disabled
+                >
+                    ✓ Gekocht verwijderen
+                </button>
+
+                <button
+                    class="action-button delete-all-button"
+                    id="deleteAll"
+                    type="button"
+                    disabled
+                >
+                    🗑 Alles verwijderen
+                </button>
+            </div>
+        </div>
+
+        <div id="productGroups"></div>
+
+        <div class="empty-state" id="emptyState">
+            <div class="empty-icon">🧺</div>
+            <strong>Je lijst is nog leeg</strong>
+            <p>Voeg hierboven je eerste product toe.</p>
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <span id="remainingCount">
+            0 producten te gaan
+        </span>
+
+        <span class="storage-status">
+            <span class="storage-dot"></span>
+            Automatisch opgeslagen
+        </span>
+
+    </footer>
+
+</div>
+
+<script>
+
+    // ==============================
+    // ELEMENTEN
+    // ==============================
+
+    const productForm = document.getElementById("productForm");
+    const productInput = document.getElementById("productInput");
+    const supermarketInput = document.getElementById("supermarketInput");
+
+    const productGroups = document.getElementById("productGroups");
+    const emptyState = document.getElementById("emptyState");
+
+    const progressText = document.getElementById("progressText");
+    const progressPercentage = document.getElementById("progressPercentage");
+    const progressFill = document.getElementById("progressFill");
+
+    const remainingCount = document.getElementById("remainingCount");
+
+    const clearCompletedButton = document.getElementById("clearCompleted");
+    const deleteAllButton = document.getElementById("deleteAll");
+
+    // ==============================
+    // SUPERMARKTEN
+    // ==============================
+
+    const supermarkten = ["Aldi", "PLUS"];
+
+    const supermarktIconen = {
+        Aldi: "🛒",
+        PLUS: "🛍️"
+    };
+
+    // ==============================
+    // GEGEVENS
+    // ==============================
+
+    let producten = [];
+
+    // ==============================
+    // GEGEVENS LADEN
+    // ==============================
+
+    function laadProducten() {
+
+        try {
+
+            const opgeslagen = localStorage.getItem("boodschappenlijst");
+
+            if (opgeslagen) {
+
+                const data = JSON.parse(opgeslagen);
+
+                if (Array.isArray(data)) {
+
+                    producten = data
+                        .filter(product =>
+                            product &&
+                            typeof product.id === "string" &&
+                            typeof product.naam === "string"
+                        )
+                        .map(product => ({
+                            id: product.id,
+                            naam: product.naam,
+                            gekocht: product.gekocht === true,
+                            hoeveelheid: Math.max(
+                                1,
+                                Math.floor(Number(product.hoeveelheid) || 1)
+                            ),
+                            supermarkt: supermarkten.includes(product.supermarkt)
+                                ? product.supermarkt
+                                : "Aldi"
+                        }));
+
+                }
+
+            }
+
+        } catch (error) {
+
+            console.error("Fout bij het laden:", error);
+            producten = [];
+
+        }
+
+        renderProducten();
+
+    }
+
+    // ==============================
+    // GEGEVENS OPSLAAN
+    // ==============================
+
+    function slaProductenOp() {
+
+        try {
+
+            localStorage.setItem(
+                "boodschappenlijst",
+                JSON.stringify(producten)
+            );
+
+        } catch (error) {
+
+            console.error("Fout bij het opslaan:", error);
+
+            alert(
+                "De lijst kon niet worden opgeslagen. Controleer de beschikbare browseropslag."
+            );
+
+        }
+
+    }
+
+    // ==============================
+    // PRODUCT TOEVOEGEN
+    // ==============================
+
+    productForm.addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        const naam = productInput.value.trim();
+        const supermarkt = supermarktInput.value;
+
+        if (naam === "") return;
+
+        const nieuwProduct = {
+
+            id: window.crypto && crypto.randomUUID
+                ? crypto.randomUUID()
+                : String(Date.now()) + Math.random(),
+
+            naam: naam,
+            gekocht: false,
+            hoeveelheid: 1,
+            supermarkt: supermarkt
+
+        };
+
+        producten.push(nieuwProduct);
+
+        slaProductenOp();
+        renderProducten();
+
+        productInput.value = "";
+        productInput.focus();
+
+    });
+
+    // ==============================
+    // PRODUCT AFVINKEN
+    // ==============================
+
+    function toggleProduct(id) {
+
+        const product = producten.find(
+            product => product.id === id
+        );
+
+        if (!product) return;
+
+        product.gekocht = !product.gekocht;
+
+        slaProductenOp();
+        renderProducten();
+
+    }
+
+    // ==============================
+    // HOEVEELHEID WIJZIGEN
+    // ==============================
+
+    function wijzigHoeveelheid(id, waarde) {
+
+        const product = producten.find(
+            product => product.id === id
+        );
+
+        if (!product) return;
+
+        const hoeveelheid = Math.floor(Number(waarde));
+
+        if (!Number.isFinite(hoeveelheid) || hoeveelheid < 1) {
+            return;
+        }
+
+        product.hoeveelheid = hoeveelheid;
+
+        slaProductenOp();
+
+    }
+
+    // ==============================
+    // SUPERMARKT WIJZIGEN
+    // ==============================
+
+    function wijzigSupermarkt(id, nieuweSupermarkt) {
+
+        const product = producten.find(
+            product => product.id === id
+        );
+
+        if (!product) return;
+
+        if (!supermarkten.includes(nieuweSupermarkt)) return;
+
+        product.supermarkt = nieuweSupermarkt;
+
+        slaProductenOp();
+        renderProducten();
+
+    }
+
+    // ==============================
+    // PRODUCT VERWIJDEREN
+    // ==============================
+
+    function verwijderProduct(id) {
+
+        producten = producten.filter(
+            product => product.id !== id
+        );
+
+        slaProductenOp();
+        renderProducten();
+
+    }
+
+    // ==============================
+    // GEKOCHTE PRODUCTEN VERWIJDEREN
+    // ==============================
+
+    clearCompletedButton.addEventListener("click", function() {
+
+        const gekochtAantal = producten.filter(
+            product => product.gekocht
+        ).length;
+
+        if (gekochtAantal === 0) return;
+
+        producten = producten.filter(
+            product => !product.gekocht
+        );
+
+        slaProductenOp();
+        renderProducten();
+
+    });
+
+    // ==============================
+    // ALLES VERWIJDEREN
+    // ==============================
+
+    deleteAllButton.addEventListener("click", function() {
+
+        if (producten.length === 0) return;
+
+        const bevestiging = confirm(
+            "Weet je zeker dat je de volledige boodschappenlijst wilt verwijderen?"
+        );
+
+        if (!bevestiging) return;
+
+        producten = [];
+
+        slaProductenOp();
+        renderProducten();
+
+    });
+
+    // ==============================
+    // PRODUCTEN WEERGEVEN
+    // ==============================
+
+    function renderProducten() {
+
+        productGroups.innerHTML = "";
+
+        emptyState.style.display =
+            producten.length === 0 ? "block" : "none";
+
+        // Groepeer producten per supermarkt
+
+        supermarkten.forEach(supermarkt => {
+
+            const supermarktProducten = producten.filter(
+                product => product.supermarkt === supermarkt
+            );
+
+            if (supermarktProducten.length === 0) return;
+
+            // Supermarktcontainer
+
+            const group = document.createElement("div");
+            group.className = "supermarket-group";
+
+            // Header
+
+            const header = document.createElement("div");
+            header.className = "supermarket-header";
+
+            const title = document.createElement("div");
+            title.className = "supermarket-title";
+
+            const icon = document.createElement("span");
+            icon.className = "supermarket-icon";
+            icon.textContent = supermarktIconen[supermarkt];
+
+            const titleText = document.createElement("span");
+            titleText.textContent = supermarkt;
+
+            title.appendChild(icon);
+            title.appendChild(titleText);
+
+            const count = document.createElement("span");
+            count.className = "supermarket-count";
+
+            count.textContent =
+                supermarktProducten.length +
+                (supermarktProducten.length === 1
+                    ? " product"
+                    : " producten");
+
+            header.appendChild(title);
+            header.appendChild(count);
+
+            // Productencontainer
+
+            const list = document.createElement("div");
+            list.className = "supermarket-products";
+
+            supermarktProducten.forEach(product => {
+
+                const li = document.createElement("div");
+                li.className = "product-item";
+
+                if (product.gekocht) {
+                    li.classList.add("completed");
+                }
+
+                // Checkbox
+
+                const checkbox = document.createElement("input");
+
+                checkbox.type = "checkbox";
+                checkbox.className = "product-checkbox";
+                checkbox.checked = product.gekocht;
+
+                checkbox.setAttribute(
+                    "aria-label",
+                    product.naam + " gekocht"
+                );
+
+                checkbox.addEventListener("change", function() {
+                    toggleProduct(product.id);
+                });
+
+                // Productnaam
+
+                const naam = document.createElement("span");
+
+                naam.className = "product-name";
+                naam.textContent = product.naam;
+
+                // Hoeveelheid
+
+                const quantityWrapper = document.createElement("div");
+                quantityWrapper.className = "quantity-wrapper";
+
+                const quantityLabel = document.createElement("label");
+                quantityLabel.className = "field-label";
+                quantityLabel.textContent = "Aantal";
+
+                const quantityInput = document.createElement("input");
+
+                quantityInput.type = "number";
+                quantityInput.className = "quantity-input";
+                quantityInput.min = "1";
+                quantityInput.max = "999";
+                quantityInput.step = "1";
+                quantityInput.value = product.hoeveelheid;
+
+                quantityInput.setAttribute(
+                    "aria-label",
+                    "Aantal " + product.naam
+                );
+
+                quantityInput.addEventListener("change", function() {
+
+                    let waarde = Math.floor(Number(this.value));
+
+                    if (!Number.isFinite(waarde) || waarde < 1) {
+                        waarde = 1;
+                    }
+
+                    if (waarde > 999) {
+                        waarde = 999;
+                    }
+
+                    this.value = waarde;
+
+                    wijzigHoeveelheid(product.id, waarde);
+
+                });
+
+                quantityWrapper.appendChild(quantityLabel);
+                quantityWrapper.appendChild(quantityInput);
+
+                // Supermarkt selecteren
+
+                const supermarktSelect = document.createElement("select");
+
+                supermarktSelect.className = "product-supermarket";
+
+                supermarktSelect.setAttribute(
+                    "aria-label",
+                    "Supermarkt voor " + product.naam
+                );
+
+                supermarkten.forEach(naam => {
+
+                    const option = document.createElement("option");
+
+                    option.value = naam;
+                    option.textContent = naam;
+                    option.selected = naam === product.supermarkt;
+
+                    supermarktSelect.appendChild(option);
+
+                });
+
+                supermarktSelect.addEventListener("change", function() {
+
+                    wijzigSupermarkt(product.id, this.value);
+
+                });
+
+                // Verwijderknop
+
+                const deleteButton = document.createElement("button");
+
+                deleteButton.type = "button";
+                deleteButton.className = "delete-button";
+                deleteButton.textContent = "×";
+
+                deleteButton.setAttribute(
+                    "aria-label",
+                    product.naam + " verwijderen"
+                );
+
+                deleteButton.addEventListener("click", function() {
+
+                    verwijderProduct(product.id);
+
+                });
+
+                // Elementen samenvoegen
+
+                li.appendChild(checkbox);
+                li.appendChild(naam);
+                li.appendChild(quantityWrapper);
+                li.appendChild(supermarktSelect);
+                li.appendChild(deleteButton);
+
+                list.appendChild(li);
+
+            });
+
+            group.appendChild(header);
+            group.appendChild(list);
+
+            productGroups.appendChild(group);
+
+        });
+
+        updateVoortgang();
+
+    }
+
+    // ==============================
+    // VOORTGANG BIJWERKEN
+    // ==============================
+
+    function updateVoortgang() {
+
+        const totaal = producten.length;
+
+        const gekocht = producten.filter(
+            product => product.gekocht
+        ).length;
+
+        const resterend = totaal - gekocht;
+
+        const percentage = totaal === 0
+            ? 0
+            : Math.round((gekocht / totaal) * 100);
+
+        progressText.textContent =
+            `${gekocht} van ${totaal} producten gekocht`;
+
+        progressPercentage.textContent =
+            percentage + "%";
+
+        progressFill.style.width =
+            percentage + "%";
+
+        remainingCount.textContent =
+            resterend === 1
+                ? "1 product te gaan"
+                : `${resterend} producten te gaan`;
+
+        clearCompletedButton.disabled = gekocht === 0;
+        deleteAllButton.disabled = totaal === 0;
+
+    }
+
+    // ==============================
+    // APP STARTEN
+    // ==============================
+
+    laadProducten();
+
+</script>
+
+</body>
+</html>

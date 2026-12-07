@@ -1,0 +1,1122 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boter, Kaas en Eieren</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 650px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+        }
+
+        button, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            background: #c5c5c5;
+            color: #333;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        button:hover {
+            background: #aaaaaa;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .primary-button {
+            background: #777;
+            color: white;
+        }
+
+        .primary-button:hover {
+            background: #555;
+        }
+
+        .secondary-button {
+            background: #eeeeee;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Startscherm */
+
+        .menu-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 300px;
+            margin: 25px auto;
+        }
+
+        .menu-options button {
+            padding: 16px;
+            font-size: 17px;
+        }
+
+        /* Scorebord */
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .score-card {
+            background: #eeeeee;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .score-card strong {
+            display: block;
+            font-size: 28px;
+            margin-top: 5px;
+        }
+
+        /* Statistieken */
+
+        .statistics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0 25px;
+        }
+
+        .stat-card {
+            background: #f2f2f2;
+            border-radius: 8px;
+            padding: 12px 5px;
+        }
+
+        .stat-card strong {
+            display: block;
+            font-size: 21px;
+            margin-top: 5px;
+        }
+
+        .stat-card small {
+            color: #666;
+            font-size: 12px;
+        }
+
+        /* Speelbord */
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 390px;
+            margin: 20px auto;
+        }
+
+        .vakje {
+            aspect-ratio: 1;
+            background: #eeeeee;
+            border-radius: 10px;
+            font-size: clamp(45px, 12vw, 75px);
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+        }
+
+        .vakje:hover:not(:disabled) {
+            background: #dcdcdc;
+            transform: scale(1.03);
+        }
+
+        .vakje:disabled {
+            cursor: default;
+            opacity: 1;
+        }
+
+        .x {
+            color: #777777;
+        }
+
+        .o {
+            color: #dc2626;
+        }
+
+        .vakje.placed {
+            animation: fadeIn 0.3s ease;
+        }
+
+        .vakje.winner {
+            background: #d5d5d5;
+            animation: winnerPulse 0.8s infinite alternate;
+        }
+
+        .vakje.winner.o {
+            background: #ffe0e0;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes winnerPulse {
+            from {
+                transform: scale(1);
+            }
+            to {
+                transform: scale(1.08);
+            }
+        }
+
+        /* Status */
+
+        #status {
+            font-size: 20px;
+            font-weight: bold;
+            min-height: 28px;
+            margin: 15px 0;
+        }
+
+        /* Instellingen */
+
+        .settings {
+            background: #f2f2f2;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .settings label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            gap: 10px;
+        }
+
+        .settings input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .settings select {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: white;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* Gelijkspel */
+
+        .draw-animation {
+            animation: drawAnimation 1.2s ease;
+        }
+
+        @keyframes drawAnimation {
+            0% {
+                transform: scale(1);
+                background: white;
+            }
+            25% {
+                transform: scale(1.04);
+                background: #eeeeee;
+            }
+            50% {
+                transform: scale(0.98);
+                background: #e0e0e0;
+            }
+            75% {
+                transform: scale(1.02);
+                background: #eeeeee;
+            }
+            100% {
+                transform: scale(1);
+                background: white;
+            }
+        }
+
+        /* Confetti */
+
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        @media (max-width: 450px) {
+            .container {
+                padding: 18px;
+            }
+
+            .statistics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<div class="container" id="mainContainer">
+
+    <!-- STARTSCHERM -->
+    <section id="startScreen">
+        <h1>⭕ Boter, Kaas en Eieren ❌</h1>
+        <p>Kies hoe je wilt spelen.</p>
+
+        <div class="menu-options">
+            <button class="primary-button" onclick="startSpel('computer')">
+                🤖 Tegen de computer
+            </button>
+
+            <button onclick="startSpel('speler')">
+                👥 Tegen een tweede speler
+            </button>
+        </div>
+
+        <div class="settings">
+            <h3>⚙️ Instellingen</h3>
+
+            <label>
+                Geluidseffecten
+                <input type="checkbox" id="soundToggle" checked>
+            </label>
+
+            <label>
+                Animaties
+                <input type="checkbox" id="animationToggle" checked>
+            </label>
+        </div>
+    </section>
+
+    <!-- SPELSCHERM -->
+    <section id="gameScreen" class="hidden">
+
+        <h1>Boter, Kaas en Eieren</h1>
+
+        <p id="modeLabel"></p>
+
+        <div class="scoreboard">
+            <div class="score-card">
+                <span id="playerOneLabel">Jij (X)</span>
+                <strong id="scoreSpeler">0</strong>
+            </div>
+
+            <div class="score-card">
+                <span id="playerTwoLabel">Computer (O)</span>
+                <strong id="scoreComputer">0</strong>
+            </div>
+        </div>
+
+        <h3>Statistieken</h3>
+
+        <div class="statistics">
+            <div class="stat-card">
+                <small>Winstpercentage</small>
+                <strong id="winPercentage">0%</strong>
+            </div>
+
+            <div class="stat-card">
+                <small>Gelijkspellen</small>
+                <strong id="drawCount">0</strong>
+            </div>
+
+            <div class="stat-card">
+                <small>Verliesreeks</small>
+                <strong id="lossStreak">0</strong>
+            </div>
+
+            <div class="stat-card">
+                <small>Langste verliesreeks</small>
+                <strong id="longestLossStreak">0</strong>
+            </div>
+
+            <div class="stat-card">
+                <small>Gewonnen</small>
+                <strong id="totalWins">0</strong>
+            </div>
+
+            <div class="stat-card">
+                <small>Gespeeld</small>
+                <strong id="totalGames">0</strong>
+            </div>
+        </div>
+
+        <div id="status">Jij bent aan de beurt!</div>
+
+        <div class="board" id="board">
+            <button class="vakje" data-index="0"></button>
+            <button class="vakje" data-index="1"></button>
+            <button class="vakje" data-index="2"></button>
+            <button class="vakje" data-index="3"></button>
+            <button class="vakje" data-index="4"></button>
+            <button class="vakje" data-index="5"></button>
+            <button class="vakje" data-index="6"></button>
+            <button class="vakje" data-index="7"></button>
+            <button class="vakje" data-index="8"></button>
+        </div>
+
+        <div id="difficultyContainer">
+            <label for="difficulty">Moeilijkheid:</label>
+
+            <select id="difficulty">
+                <option value="easy">Makkelijk</option>
+                <option value="normal" selected>Normaal</option>
+                <option value="hard">Onverslaanbaar</option>
+            </select>
+        </div>
+
+        <div class="controls">
+            <button class="primary-button" onclick="nieuwSpel()">
+                Nieuw spel
+            </button>
+
+            <button onclick="terugNaarMenu()">
+                Hoofdmenu
+            </button>
+
+            <button onclick="resetScore()">
+                Reset scores
+            </button>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    // ==============================
+    // SPELVARIABELEN
+    // ==============================
+
+    let bord = Array(9).fill("");
+
+    let spelActief = false;
+    let computerBezig = false;
+    let spelModus = "computer";
+    let huidigeSpeler = "X";
+
+    let scoreSpeler = 0;
+    let scoreComputer = 0;
+
+    let statistieken = {
+        wins: 0,
+        losses: 0,
+        draws: 0,
+        lossStreak: 0,
+        longestLossStreak: 0
+    };
+
+    let geluidAan = true;
+    let animatiesAan = true;
+
+    let audioContext = null;
+    let computerTimer = null;
+
+    const winCombinaties = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8],
+        [0, 4, 8],
+        [2, 4, 6]
+    ];
+
+    const vakjes = document.querySelectorAll(".vakje");
+
+    // ==============================
+    // OPSLAAN EN LADEN
+    // ==============================
+
+    function laadGegevens() {
+        scoreSpeler = Number(localStorage.getItem("scoreSpeler")) || 0;
+        scoreComputer = Number(localStorage.getItem("scoreComputer")) || 0;
+
+        try {
+            const opgeslagen = JSON.parse(
+                localStorage.getItem("statistieken")
+            );
+
+            if (opgeslagen) {
+                statistieken = {
+                    ...statistieken,
+                    ...opgeslagen
+                };
+            }
+        } catch (error) {
+            console.warn("Statistieken konden niet worden geladen.");
+        }
+
+        geluidAan = localStorage.getItem("geluidAan") !== "false";
+        animatiesAan = localStorage.getItem("animatiesAan") !== "false";
+
+        document.getElementById("soundToggle").checked = geluidAan;
+        document.getElementById("animationToggle").checked = animatiesAan;
+
+        updateScore();
+        updateStatistieken();
+    }
+
+    function slaGegevensOp() {
+        localStorage.setItem("scoreSpeler", scoreSpeler);
+        localStorage.setItem("scoreComputer", scoreComputer);
+        localStorage.setItem("statistieken", JSON.stringify(statistieken));
+        localStorage.setItem("geluidAan", geluidAan);
+        localStorage.setItem("animatiesAan", animatiesAan);
+    }
+
+    // ==============================
+    // INSTELLINGEN
+    // ==============================
+
+    document.getElementById("soundToggle").addEventListener("change", function() {
+        geluidAan = this.checked;
+        slaGegevensOp();
+    });
+
+    document.getElementById("animationToggle").addEventListener("change", function() {
+        animatiesAan = this.checked;
+        slaGegevensOp();
+    });
+
+    // ==============================
+    // GELUID
+    // ==============================
+
+    function speelGeluid(type) {
+        if (!geluidAan) return;
+
+        try {
+            if (!audioContext) {
+                const AudioContextClass =
+                    window.AudioContext || window.webkitAudioContext;
+
+                if (!AudioContextClass) return;
+
+                audioContext = new AudioContextClass();
+            }
+
+            if (audioContext.state === "suspended") {
+                audioContext.resume();
+            }
+
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            const frequenties = {
+                klik: 400,
+                winst: 700,
+                verlies: 180,
+                gelijkspel: 350
+            };
+
+            oscillator.frequency.value = frequenties[type] || 400;
+            oscillator.type = "sine";
+
+            gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(
+                0.001,
+                audioContext.currentTime + 0.25
+            );
+
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.25);
+
+        } catch (error) {
+            console.warn("Geluid kon niet worden afgespeeld.");
+        }
+    }
+
+    // ==============================
+    // STARTSCHERM
+    // ==============================
+
+    function startSpel(modus) {
+        spelModus = modus;
+
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("gameScreen").classList.remove("hidden");
+
+        const difficultyContainer =
+            document.getElementById("difficultyContainer");
+
+        if (modus === "computer") {
+            document.getElementById("modeLabel").textContent =
+                "Jij speelt als X tegen de computer als O.";
+
+            document.getElementById("playerOneLabel").textContent = "Jij (X)";
+            document.getElementById("playerTwoLabel").textContent = "Computer (O)";
+
+            difficultyContainer.classList.remove("hidden");
+        } else {
+            document.getElementById("modeLabel").textContent =
+                "Speler 1 is X. Speler 2 is O.";
+
+            document.getElementById("playerOneLabel").textContent = "Speler 1 (X)";
+            document.getElementById("playerTwoLabel").textContent = "Speler 2 (O)";
+
+            difficultyContainer.classList.add("hidden");
+        }
+
+        updateScore();
+        updateStatistieken();
+        nieuwSpel();
+    }
+
+    function terugNaarMenu() {
+        clearTimeout(computerTimer);
+        spelActief = false;
+        computerBezig = false;
+
+        document.getElementById("gameScreen").classList.add("hidden");
+        document.getElementById("startScreen").classList.remove("hidden");
+    }
+
+    // ==============================
+    // NIEUW SPEL
+    // ==============================
+
+    function nieuwSpel() {
+        clearTimeout(computerTimer);
+
+        bord = Array(9).fill("");
+        spelActief = true;
+        computerBezig = false;
+        huidigeSpeler = "X";
+
+        document.getElementById("mainContainer").classList.remove("draw-animation");
+
+        vakjes.forEach(vakje => {
+            vakje.textContent = "";
+            vakje.disabled = false;
+            vakje.className = "vakje";
+        });
+
+        document.getElementById("status").textContent =
+            spelModus === "computer"
+                ? "Jij bent aan de beurt!"
+                : "Speler 1 is aan de beurt!";
+
+        updateBord();
+    }
+
+    // ==============================
+    // SPELERSZET
+    // ==============================
+
+    vakjes.forEach(vakje => {
+        vakje.addEventListener("click", function() {
+            const index = Number(this.dataset.index);
+
+            if (!spelActief || computerBezig || bord[index] !== "") {
+                return;
+            }
+
+            speelGeluid("klik");
+
+            zet(index, huidigeSpeler);
+
+            if (!spelActief) return;
+
+            if (spelModus === "computer") {
+                computerBezig = true;
+                updateBord();
+
+                document.getElementById("status").textContent =
+                    "De computer denkt na...";
+
+                computerTimer = setTimeout(computerZet, 450);
+            } else {
+                huidigeSpeler = huidigeSpeler === "X" ? "O" : "X";
+
+                document.getElementById("status").textContent =
+                    huidigeSpeler === "X"
+                        ? "Speler 1 is aan de beurt!"
+                        : "Speler 2 is aan de beurt!";
+
+                updateBord();
+            }
+        });
+    });
+
+    function zet(index, speler) {
+        bord[index] = speler;
+
+        const vakje = vakjes[index];
+
+        vakje.textContent = speler;
+        vakje.classList.add(speler.toLowerCase());
+
+        if (animatiesAan) {
+            vakje.classList.add("placed");
+        }
+
+        vakje.disabled = true;
+
+        controleerEinde();
+    }
+
+    // ==============================
+    // COMPUTER
+    // ==============================
+
+    function computerZet() {
+        if (!spelActief) return;
+
+        const moeilijkheid =
+            document.getElementById("difficulty").value;
+
+        let index;
+
+        if (moeilijkheid === "easy") {
+            index = willekeurigeZet();
+        }
+
+        if (moeilijkheid === "normal") {
+            index = zoekWinnendeZet("O");
+
+            if (index === null) {
+                index = zoekWinnendeZet("X");
+            }
+
+            if (index === null) {
+                index = willekeurigeZet();
+            }
+        }
+
+        if (moeilijkheid === "hard") {
+            index = besteZet();
+        }
+
+        if (index !== null && index !== undefined) {
+            zet(index, "O");
+        }
+
+        computerBezig = false;
+
+        if (spelActief) {
+            document.getElementById("status").textContent =
+                "Jij bent aan de beurt!";
+        }
+
+        updateBord();
+    }
+
+    function willekeurigeZet() {
+        const legeVakjes = bord
+            .map((waarde, index) => waarde === "" ? index : null)
+            .filter(index => index !== null);
+
+        if (legeVakjes.length === 0) return null;
+
+        return legeVakjes[
+            Math.floor(Math.random() * legeVakjes.length)
+        ];
+    }
+
+    function zoekWinnendeZet(speler) {
+        for (let i = 0; i < bord.length; i++) {
+            if (bord[i] !== "") continue;
+
+            bord[i] = speler;
+
+            const gewonnen = heeftGewonnen(speler);
+
+            bord[i] = "";
+
+            if (gewonnen) return i;
+        }
+
+        return null;
+    }
+
+    // ==============================
+    // MINIMAX: ONVERSLAANBARE COMPUTER
+    // ==============================
+
+    function besteZet() {
+        let besteScore = -Infinity;
+        let besteZetten = [];
+
+        for (let i = 0; i < bord.length; i++) {
+            if (bord[i] !== "") continue;
+
+            bord[i] = "O";
+
+            const score = minimax(bord, 0, false);
+
+            bord[i] = "";
+
+            if (score > besteScore) {
+                besteScore = score;
+                besteZetten = [i];
+            } else if (score === besteScore) {
+                besteZetten.push(i);
+            }
+        }
+
+        if (besteZetten.length === 0) return null;
+
+        return besteZetten[
+            Math.floor(Math.random() * besteZetten.length)
+        ];
+    }
+
+    function minimax(bord, diepte, maximaliseren) {
+        if (heeftGewonnen("O")) return 10 - diepte;
+        if (heeftGewonnen("X")) return diepte - 10;
+
+        if (bord.every(vakje => vakje !== "")) return 0;
+
+        if (maximaliseren) {
+            let besteScore = -Infinity;
+
+            for (let i = 0; i < 9; i++) {
+                if (bord[i] !== "") continue;
+
+                bord[i] = "O";
+
+                const score = minimax(bord, diepte + 1, false);
+
+                bord[i] = "";
+
+                besteScore = Math.max(besteScore, score);
+            }
+
+            return besteScore;
+        } else {
+            let besteScore = Infinity;
+
+            for (let i = 0; i < 9; i++) {
+                if (bord[i] !== "") continue;
+
+                bord[i] = "X";
+
+                const score = minimax(bord, diepte + 1, true);
+
+                bord[i] = "";
+
+                besteScore = Math.min(besteScore, score);
+            }
+
+            return besteScore;
+        }
+    }
+
+    // ==============================
+    // WINNAAR CONTROLEREN
+    // ==============================
+
+    function heeftGewonnen(speler) {
+        return winCombinaties.some(combinatie =>
+            combinatie.every(index => bord[index] === speler)
+        );
+    }
+
+    function controleerEinde() {
+        if (heeftGewonnen("X")) {
+            eindeSpel("X");
+            return;
+        }
+
+        if (heeftGewonnen("O")) {
+            eindeSpel("O");
+            return;
+        }
+
+        if (bord.every(vakje => vakje !== "")) {
+            eindeSpel("gelijk");
+        }
+    }
+
+    function eindeSpel(resultaat) {
+        spelActief = false;
+        computerBezig = false;
+
+        if (resultaat === "gelijk") {
+            statistieken.draws++;
+
+            document.getElementById("status").textContent =
+                "🤝 Gelijkspel! Niemand heeft gewonnen.";
+
+            speelGeluid("gelijkspel");
+
+            if (animatiesAan) {
+                const container = document.getElementById("mainContainer");
+
+                container.classList.remove("draw-animation");
+                void container.offsetWidth;
+                container.classList.add("draw-animation");
+            }
+
+        } else {
+            const combinatie = winCombinaties.find(comb =>
+                comb.every(index => bord[index] === resultaat)
+            );
+
+            if (combinatie && animatiesAan) {
+                combinatie.forEach(index => {
+                    vakjes[index].classList.add("winner");
+                });
+            }
+
+            if (resultaat === "X") {
+                statistieken.wins++;
+                statistieken.lossStreak = 0;
+
+                scoreSpeler++;
+
+                document.getElementById("status").textContent =
+                    spelModus === "computer"
+                        ? "🎉 Jij hebt gewonnen!"
+                        : "🎉 Speler 1 heeft gewonnen!";
+
+                speelGeluid("winst");
+
+                if (animatiesAan) {
+                    startConfetti();
+                }
+
+            } else {
+                statistieken.losses++;
+                statistieken.lossStreak++;
+
+                statistieken.longestLossStreak = Math.max(
+                    statistieken.longestLossStreak,
+                    statistieken.lossStreak
+                );
+
+                scoreComputer++;
+
+                document.getElementById("status").textContent =
+                    spelModus === "computer"
+                        ? "😢 De computer heeft gewonnen!"
+                        : "🎉 Speler 2 heeft gewonnen!";
+
+                speelGeluid("verlies");
+            }
+        }
+
+        slaGegevensOp();
+        updateScore();
+        updateStatistieken();
+        updateBord();
+    }
+
+    // ==============================
+    // SCORE EN STATISTIEKEN
+    // ==============================
+
+    function updateScore() {
+        document.getElementById("scoreSpeler").textContent = scoreSpeler;
+        document.getElementById("scoreComputer").textContent = scoreComputer;
+    }
+
+    function updateStatistieken() {
+        const totaal =
+            statistieken.wins +
+            statistieken.losses +
+            statistieken.draws;
+
+        const percentage = totaal === 0
+            ? 0
+            : Math.round((statistieken.wins / totaal) * 100);
+
+        document.getElementById("winPercentage").textContent =
+            percentage + "%";
+
+        document.getElementById("drawCount").textContent =
+            statistieken.draws;
+
+        document.getElementById("lossStreak").textContent =
+            statistieken.lossStreak;
+
+        document.getElementById("longestLossStreak").textContent =
+            statistieken.longestLossStreak;
+
+        document.getElementById("totalWins").textContent =
+            statistieken.wins;
+
+        document.getElementById("totalGames").textContent =
+            totaal;
+    }
+
+    function resetScore() {
+        if (!confirm("Weet je zeker dat je alle scores en statistieken wilt resetten?")) {
+            return;
+        }
+
+        scoreSpeler = 0;
+        scoreComputer = 0;
+
+        statistieken = {
+            wins: 0,
+            losses: 0,
+            draws: 0,
+            lossStreak: 0,
+            longestLossStreak: 0
+        };
+
+        slaGegevensOp();
+        updateScore();
+        updateStatistieken();
+
+        document.getElementById("status").textContent =
+            "Scores en statistieken zijn gereset.";
+    }
+
+    // ==============================
+    // BORD BIJWERKEN
+    // ==============================
+
+    function updateBord() {
+        vakjes.forEach((vakje, index) => {
+            vakje.disabled =
+                !spelActief ||
+                computerBezig ||
+                bord[index] !== "";
+        });
+    }
+
+    // ==============================
+    // CONFETTI
+    // ==============================
+
+    function startConfetti() {
+        const canvas = document.getElementById("confettiCanvas");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const deeltjes = [];
+
+        for (let i = 0; i < 150; i++) {
+            deeltjes.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * -canvas.height,
+                grootte: Math.random() * 8 + 4,
+                snelheid: Math.random() * 4 + 2,
+                kleur: [
+                    "#777777",
+                    "#dc2626",
+                    "#c5c5c5",
+                    "#eeeeee",
+                    "#ff7777"
+                ][Math.floor(Math.random() * 5)],
+                draaiing: Math.random() * 360
+            });
+        }
+
+        let frames = 0;
+
+        function teken() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            deeltjes.forEach(deeltje => {
+                deeltje.y += deeltje.snelheid;
+                deeltje.draaiing += 4;
+
+                ctx.save();
+                ctx.translate(deeltje.x, deeltje.y);
+                ctx.rotate(deeltje.draaiing * Math.PI / 180);
+
+                ctx.fillStyle = deeltje.kleur;
+                ctx.fillRect(
+                    -deeltje.grootte / 2,
+                    -deeltje.grootte / 2,
+                    deeltje.grootte,
+                    deeltje.grootte
+                );
+
+                ctx.restore();
+            });
+
+            frames++;
+
+            if (frames < 120) {
+                requestAnimationFrame(teken);
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        teken();
+    }
+
+    // ==============================
+    // INITIALISEREN
+    // ==============================
+
+    laadGegevens();
+</script>
+
+</body>
+</html>

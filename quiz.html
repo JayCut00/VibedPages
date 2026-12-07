@@ -1,0 +1,2242 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizMaster</title>
+
+<style>
+:root {
+    --bg: #11151e;
+    --surface: #1c2432;
+    --surface-light: #273448;
+    --border: #35445a;
+    --primary: #8b7cf6;
+    --primary-hover: #a397ff;
+    --green: #4ade80;
+    --red: #fb7185;
+    --gold: #fbbf24;
+    --text: #f1f5f9;
+    --muted: #9aa9bd;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 15% 10%, rgba(139,124,246,.13), transparent 35%),
+        radial-gradient(circle at 90% 85%, rgba(59,130,246,.10), transparent 35%),
+        var(--bg);
+    color: var(--text);
+    font-family: Inter, Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 25px 16px;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.app {
+    width: 100%;
+    max-width: 850px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* HEADER */
+
+.header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+.header h1 {
+    font-size: clamp(29px, 6vw, 42px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin-bottom: 8px;
+}
+
+.header p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.card {
+    background: rgba(28,36,50,.96);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 28px;
+    box-shadow: 0 20px 55px rgba(0,0,0,.2);
+}
+
+.section-title {
+    font-size: 20px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+.section-description {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 11px;
+}
+
+/* SETUP */
+
+.setup-card {
+    max-width: 620px;
+    margin: 0 auto;
+    animation: fadeIn .4s ease;
+}
+
+.player-options {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.player-option {
+    padding: 15px 7px;
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    color: var(--muted);
+    font-weight: 700;
+    transition: .2s;
+}
+
+.player-option:hover {
+    border-color: var(--primary);
+    color: white;
+}
+
+.player-option.active {
+    background: rgba(139,124,246,.17);
+    border-color: var(--primary);
+    color: var(--primary-hover);
+}
+
+.player-option .number {
+    display: block;
+    font-size: 23px;
+    margin-bottom: 5px;
+}
+
+.player-inputs {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.player-input {
+    width: 100%;
+    padding: 13px 15px;
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    outline: none;
+}
+
+.player-input:focus {
+    border-color: var(--primary);
+}
+
+.player-input::placeholder {
+    color: #78889e;
+}
+
+/* CATEGORY SELECTION */
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.category-option {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 14px;
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.category-option:hover {
+    border-color: var(--primary);
+}
+
+.category-option.selected {
+    background: rgba(139,124,246,.13);
+    border-color: var(--primary);
+}
+
+.category-option input {
+    accent-color: var(--primary);
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+}
+
+.category-icon {
+    font-size: 23px;
+}
+
+.category-name {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* DIFFICULTY */
+
+.difficulty-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.difficulty-option {
+    padding: 15px 8px;
+    border-radius: 12px;
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-weight: 700;
+    transition: .2s;
+}
+
+.difficulty-option.active {
+    border-color: var(--primary);
+    background: rgba(139,124,246,.15);
+    color: var(--primary-hover);
+}
+
+.difficulty-option span {
+    display: block;
+    font-size: 20px;
+    margin-bottom: 5px;
+}
+
+.difficulty-option small {
+    font-size: 10px;
+    font-weight: 500;
+}
+
+/* BUTTONS */
+
+.primary-button {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #8b7cf6, #6d64dc);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-weight: 800;
+    font-size: 15px;
+    box-shadow: 0 8px 25px rgba(139,124,246,.2);
+    transition: .2s;
+}
+
+.primary-button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.primary-button:active {
+    transform: scale(.98);
+}
+
+/* QUIZ TOP */
+
+.quiz-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 14px;
+}
+
+.question-count {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.question-count strong {
+    color: white;
+    font-size: 16px;
+}
+
+.category-badge {
+    background: rgba(139,124,246,.14);
+    color: var(--primary-hover);
+    border: 1px solid rgba(139,124,246,.25);
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.progress-track {
+    height: 7px;
+    background: var(--surface-light);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #8b7cf6, #60a5fa);
+    border-radius: 10px;
+    transition: width .4s ease;
+}
+
+/* TIMER */
+
+.timer-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 13px 17px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    margin-bottom: 17px;
+    transition: .3s;
+}
+
+.timer-panel.warning {
+    border-color: var(--red);
+    background: rgba(251,113,133,.08);
+    animation: pulse 1s infinite;
+}
+
+.timer-caption {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.timer-value {
+    font-size: 25px;
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+}
+
+.timer-icon {
+    font-size: 27px;
+}
+
+.timer-track {
+    height: 5px;
+    background: var(--surface-light);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.timer-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--green);
+    border-radius: 10px;
+    transition: width .2s linear, background .3s;
+}
+
+.timer-fill.warning {
+    background: var(--red);
+}
+
+/* PLAYER TURN */
+
+.turn-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 17px;
+    background: rgba(139,124,246,.09);
+    border: 1px solid rgba(139,124,246,.23);
+    border-radius: 13px;
+    margin-bottom: 17px;
+}
+
+.turn-label {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.turn-name {
+    font-size: 16px;
+    font-weight: 800;
+}
+
+/* SCOREBOARD */
+
+.scoreboard {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 20px;
+}
+
+.score-item {
+    flex: 1;
+    min-width: 110px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+}
+
+.score-item.current {
+    border-color: var(--primary);
+    background: rgba(139,124,246,.12);
+}
+
+.score-name {
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+.score-value {
+    font-size: 20px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+/* QUESTION */
+
+.question-card {
+    background: linear-gradient(145deg, #263248, #1d2737);
+    border: 1px solid var(--border);
+    border-radius: 19px;
+    padding: 34px 25px;
+    text-align: center;
+    margin-bottom: 18px;
+    animation: fadeIn .35s ease;
+}
+
+.question-label {
+    color: var(--primary-hover);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+.question-text {
+    font-size: clamp(20px, 4vw, 28px);
+    line-height: 1.4;
+    font-weight: 750;
+}
+
+/* ANSWERS */
+
+.answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.answer-button {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    text-align: left;
+    min-height: 72px;
+    padding: 15px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 650;
+    transition: .2s;
+}
+
+.answer-button:hover:not(:disabled) {
+    background: var(--surface-light);
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+
+.answer-letter {
+    flex-shrink: 0;
+    width: 31px;
+    height: 31px;
+    display: grid;
+    place-items: center;
+    background: var(--surface-light);
+    border-radius: 9px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.answer-button.correct {
+    background: rgba(74,222,128,.15);
+    border-color: var(--green);
+    color: var(--green);
+    box-shadow: 0 0 18px rgba(74,222,128,.12);
+}
+
+.answer-button.correct .answer-letter {
+    background: var(--green);
+    color: #10251a;
+}
+
+.answer-button.wrong {
+    background: rgba(251,113,133,.15);
+    border-color: var(--red);
+    color: var(--red);
+    box-shadow: 0 0 18px rgba(251,113,133,.12);
+}
+
+.answer-button.wrong .answer-letter {
+    background: var(--red);
+    color: #30121a;
+}
+
+.answer-button:disabled {
+    cursor: default;
+}
+
+/* FEEDBACK */
+
+.feedback {
+    display: none;
+    padding: 17px;
+    border-radius: 13px;
+    margin-bottom: 18px;
+    animation: fadeIn .3s ease;
+}
+
+.feedback.show {
+    display: block;
+}
+
+.feedback.correct {
+    background: rgba(74,222,128,.1);
+    border: 1px solid rgba(74,222,128,.35);
+}
+
+.feedback.wrong,
+.feedback.timeout {
+    background: rgba(251,113,133,.1);
+    border: 1px solid rgba(251,113,133,.35);
+}
+
+.feedback-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.feedback.correct .feedback-title {
+    color: var(--green);
+}
+
+.feedback.wrong .feedback-title,
+.feedback.timeout .feedback-title {
+    color: var(--red);
+}
+
+.feedback-text {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.next-button {
+    display: none;
+    width: 100%;
+    padding: 16px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.next-button.show {
+    display: block;
+    animation: fadeIn .3s ease;
+}
+
+.next-button:hover {
+    background: var(--primary-hover);
+    transform: translateY(-2px);
+}
+
+/* HIGHSCORE */
+
+.record-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(251,191,36,.25);
+    background: rgba(251,191,36,.07);
+    border-radius: 12px;
+}
+
+.record-label {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.record-value {
+    color: var(--gold);
+    font-size: 17px;
+    font-weight: 850;
+}
+
+/* RESULTS */
+
+.result-card {
+    max-width: 650px;
+    margin: 0 auto;
+    text-align: center;
+    animation: fadeIn .5s ease;
+}
+
+.trophy {
+    font-size: 65px;
+    margin-bottom: 15px;
+}
+
+.result-card h2 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.result-subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 27px;
+}
+
+.final-score {
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--primary-hover);
+    margin-bottom: 8px;
+}
+
+.final-score-label {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.new-record {
+    display: inline-block;
+    color: var(--gold);
+    background: rgba(251,191,36,.1);
+    border: 1px solid rgba(251,191,36,.3);
+    padding: 9px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 23px;
+}
+
+.leaderboard {
+    display: grid;
+    gap: 11px;
+    margin-bottom: 25px;
+    text-align: left;
+}
+
+.leaderboard-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 17px;
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+
+.leaderboard-item.winner {
+    border-color: var(--gold);
+    background: rgba(251,191,36,.08);
+}
+
+.leaderboard-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.rank {
+    font-size: 20px;
+}
+
+.leaderboard-name {
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.leaderboard-score {
+    font-weight: 800;
+    font-size: 18px;
+    white-space: nowrap;
+}
+
+.result-message {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+/* ANIMATIONS */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(251,113,133,0); }
+    50% { box-shadow: 0 0 16px rgba(251,113,133,.2); }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    body {
+        padding: 20px 12px;
+    }
+
+    .card {
+        padding: 20px 15px;
+    }
+
+    .answers {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+
+    .answer-button {
+        min-height: 62px;
+    }
+
+    .question-card {
+        padding: 27px 17px;
+    }
+
+    .score-item {
+        min-width: calc(50% - 6px);
+    }
+
+    .category-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 380px) {
+    .category-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="app">
+
+    <header class="header">
+        <div class="logo">✦ QUIZMASTER</div>
+        <h1>Test your knowledge.</h1>
+        <p>Daag jezelf en je vrienden uit!</p>
+    </header>
+
+    <!-- SETUP -->
+
+    <section class="card setup-card" id="setupScreen">
+
+        <h2 class="section-title">Wie spelen er mee?</h2>
+        <p class="section-description">
+            Stel je quiz samen. Kies spelers, onderwerpen en moeilijkheid.
+        </p>
+
+        <label class="field-label">Aantal spelers</label>
+
+        <div class="player-options">
+            <button class="player-option active" data-count="1">
+                <span class="number">1</span>Speler
+            </button>
+            <button class="player-option" data-count="2">
+                <span class="number">2</span>Spelers
+            </button>
+            <button class="player-option" data-count="3">
+                <span class="number">3</span>Spelers
+            </button>
+            <button class="player-option" data-count="4">
+                <span class="number">4</span>Spelers
+            </button>
+        </div>
+
+        <label class="field-label">Spelersnamen</label>
+        <div class="player-inputs" id="playerInputs"></div>
+
+        <label class="field-label">📚 Kies je categorieën</label>
+
+        <div class="category-grid" id="categoryGrid">
+
+            <label class="category-option selected">
+                <input type="checkbox" value="Sport" checked>
+                <span class="category-icon">⚽</span>
+                <span class="category-name">Sport</span>
+            </label>
+
+            <label class="category-option selected">
+                <input type="checkbox" value="Geschiedenis" checked>
+                <span class="category-icon">🏛️</span>
+                <span class="category-name">Geschiedenis</span>
+            </label>
+
+            <label class="category-option selected">
+                <input type="checkbox" value="Programmeren" checked>
+                <span class="category-icon">💻</span>
+                <span class="category-name">Programmeren</span>
+            </label>
+
+            <label class="category-option selected">
+                <input type="checkbox" value="Films" checked>
+                <span class="category-icon">🎬</span>
+                <span class="category-name">Films</span>
+            </label>
+
+        </div>
+
+        <label class="field-label">🎚️ Moeilijkheidsgraad</label>
+
+        <div class="difficulty-grid">
+            <button class="difficulty-option active" data-level="Easy">
+                <span>🟢</span>
+                Easy
+                <small>Makkelijk</small>
+            </button>
+
+            <button class="difficulty-option" data-level="Medium">
+                <span>🟡</span>
+                Medium
+                <small>Gemiddeld</small>
+            </button>
+
+            <button class="difficulty-option" data-level="Hard">
+                <span>🔴</span>
+                Hard
+                <small>Moeilijk</small>
+            </button>
+        </div>
+
+        <div class="record-card">
+            <div>
+                <div class="record-label">🏆 Jouw huidige record</div>
+                <div class="record-value" id="setupRecord">Nog geen record</div>
+            </div>
+            <div>⭐</div>
+        </div>
+
+        <button class="primary-button" id="startQuizButton">
+            Start de quiz →
+        </button>
+
+    </section>
+
+    <!-- QUIZ -->
+
+    <section id="quizScreen" class="hidden">
+
+        <div class="quiz-top">
+            <div class="question-count">
+                Vraag <strong id="questionNumber">1</strong>
+                / <strong id="totalQuestions">10</strong>
+            </div>
+            <div class="category-badge" id="categoryBadge">Sport</div>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="timer-panel" id="timerPanel">
+            <div>
+                <div class="timer-caption">⏱ Tijd over</div>
+                <div class="timer-value" id="timerValue">30</div>
+            </div>
+            <div class="timer-icon">⏳</div>
+        </div>
+
+        <div class="timer-track">
+            <div class="timer-fill" id="timerFill"></div>
+        </div>
+
+        <div class="turn-card">
+            <div>
+                <div class="turn-label">Aan de beurt</div>
+                <div class="turn-name" id="currentPlayerName">Speler 1</div>
+            </div>
+            <div style="font-size:27px">🎯</div>
+        </div>
+
+        <div class="scoreboard" id="scoreboard"></div>
+
+        <div class="question-card" id="questionCard">
+            <div class="question-label">De vraag is...</div>
+            <div class="question-text" id="questionText"></div>
+        </div>
+
+        <div class="answers" id="answers"></div>
+
+        <div class="feedback" id="feedback">
+            <div class="feedback-title" id="feedbackTitle"></div>
+            <div class="feedback-text" id="feedbackText"></div>
+        </div>
+
+        <button class="next-button" id="nextButton">
+            Volgende vraag →
+        </button>
+
+    </section>
+
+    <!-- RESULT -->
+
+    <section class="card result-card hidden" id="resultScreen">
+
+        <div class="trophy" id="trophy">🏆</div>
+        <h2 id="resultTitle">Quiz voltooid!</h2>
+        <p class="result-subtitle" id="resultSubtitle">
+            Dit zijn de eindresultaten.
+        </p>
+
+        <div class="final-score" id="finalScore">8/10</div>
+        <div class="final-score-label" id="finalScoreLabel">
+            Jouw eindscore
+        </div>
+
+        <div id="newRecordBadge" class="new-record hidden">
+            🏆 NIEUW PERSOONLIJK RECORD!
+        </div>
+
+        <div class="leaderboard" id="leaderboard"></div>
+
+        <p class="result-message" id="resultMessage"></p>
+
+        <button class="primary-button" id="restartButton">
+            ↻ Opnieuw spelen
+        </button>
+
+    </section>
+
+</main>
+
+<script>
+
+// ==========================================
+// CONFIGURATIE
+// ==========================================
+
+const TIME_PER_QUESTION = 30;
+const QUESTIONS_PER_GAME = 10;
+const RECORD_STORAGE_KEY = "quizmaster_records";
+
+// ==========================================
+// VRAGENBANK
+// Difficulty: Easy, Medium, Hard
+// correct: 0=A, 1=B, 2=C, 3=D
+// ==========================================
+
+const questionBank = [
+
+    // SPORT - EASY
+
+    {
+        category: "Sport", difficulty: "Easy",
+        question: "Hoeveel spelers staan er per team op het veld bij voetbal?",
+        answers: ["9", "10", "11", "12"],
+        correct: 2,
+        explanation: "Een voetbalteam heeft 11 spelers op het veld."
+    },
+    {
+        category: "Sport", difficulty: "Easy",
+        question: "Welke sport speel je met een dartbord?",
+        answers: ["Biljart", "Darts", "Bowlen", "Squash"],
+        correct: 1,
+        explanation: "Bij darts probeer je punten te scoren op een dartbord."
+    },
+    {
+        category: "Sport", difficulty: "Easy",
+        question: "Welke kleur heeft de leiderstrui in de Tour de France?",
+        answers: ["Groen", "Rood", "Geel", "Blauw"],
+        correct: 2,
+        explanation: "De leider van het algemeen klassement draagt de gele trui."
+    },
+    {
+        category: "Sport", difficulty: "Easy",
+        question: "Hoeveel ringen staan er op het Olympische logo?",
+        answers: ["4", "5", "6", "7"],
+        correct: 1,
+        explanation: "Het logo heeft vijf in elkaar grijpende ringen."
+    },
+    {
+        category: "Sport", difficulty: "Easy",
+        question: "In welke sport gebruik je een racket en een shuttle?",
+        answers: ["Tennis", "Squash", "Badminton", "Padel"],
+        correct: 2,
+        explanation: "Bij badminton sla je met een racket een shuttle."
+    },
+
+    // SPORT - MEDIUM
+
+    {
+        category: "Sport", difficulty: "Medium",
+        question: "Hoeveel punten is een bullseye bij standaard darts waard?",
+        answers: ["25", "40", "50", "60"],
+        correct: 2,
+        explanation: "De binnenste bullseye is 50 punten waard."
+    },
+    {
+        category: "Sport", difficulty: "Medium",
+        question: "Welke club won de Champions League in 1995?",
+        answers: ["AC Milan", "Ajax", "Juventus", "Barcelona"],
+        correct: 1,
+        explanation: "Ajax versloeg AC Milan met 1-0 in de finale."
+    },
+    {
+        category: "Sport", difficulty: "Medium",
+        question: "Hoe lang duurt een reguliere basketbalwedstrijd in de NBA?",
+        answers: ["40 minuten", "45 minuten", "48 minuten", "60 minuten"],
+        correct: 2,
+        explanation: "Een NBA-wedstrijd bestaat uit vier kwarten van 12 minuten."
+    },
+    {
+        category: "Sport", difficulty: "Medium",
+        question: "Welke coureur heeft de meeste wereldtitels in de Formule 1?",
+        answers: ["Ayrton Senna", "Michael Schumacher en Lewis Hamilton", "Alain Prost", "Sebastian Vettel"],
+        correct: 1,
+        explanation: "Schumacher en Hamilton hebben ieder zeven wereldtitels."
+    },
+    {
+        category: "Sport", difficulty: "Medium",
+        question: "Bij welke sport hoort de term 'scrum'?",
+        answers: ["Rugby", "Hockey", "Cricket", "American football"],
+        correct: 0,
+        explanation: "Een scrum is een hervattingsmoment in rugby."
+    },
+
+    // SPORT - HARD
+
+    {
+        category: "Sport", difficulty: "Hard",
+        question: "Welke darter gooide de eerste televised nine-darter?",
+        answers: ["Phil Taylor", "John Lowe", "Raymond van Barneveld", "Eric Bristow"],
+        correct: 1,
+        explanation: "John Lowe gooide deze historische perfecte leg in 1984."
+    },
+    {
+        category: "Sport", difficulty: "Hard",
+        question: "In welk jaar werd de eerste moderne Olympische Spelen gehouden?",
+        answers: ["1888", "1892", "1896", "1900"],
+        correct: 2,
+        explanation: "De eerste moderne Spelen werden in 1896 gehouden in Athene."
+    },
+    {
+        category: "Sport", difficulty: "Hard",
+        question: "Welke tennisser won de meeste Grand Slam-titels bij de mannen tot en met 2024?",
+        answers: ["Roger Federer", "Rafael Nadal", "Novak Djokovic", "Pete Sampras"],
+        correct: 2,
+        explanation: "Djokovic had eind 2024 24 Grand Slam-titels."
+    },
+    {
+        category: "Sport", difficulty: "Hard",
+        question: "Wat is de maximale break bij snooker zonder free ball?",
+        answers: ["147", "155", "160", "167"],
+        correct: 0,
+        explanation: "Een maximum break bestaat uit 15 keer rood met zwart en daarna alle kleuren."
+    },
+    {
+        category: "Sport", difficulty: "Hard",
+        question: "Welke wielrenner won de Giro, Tour en Vuelta alle drie in zijn carrière?",
+        answers: ["Eddy Merckx", "Alleen Bernard Hinault", "Alberto Contador", "Alle drie"],
+        correct: 3,
+        explanation: "Merckx, Hinault en Contador wonnen alle drie de grote rondes."
+    },
+
+    // GESCHIEDENIS - EASY
+
+    {
+        category: "Geschiedenis", difficulty: "Easy",
+        question: "In welk jaar viel de Berlijnse Muur?",
+        answers: ["1987", "1989", "1991", "1993"],
+        correct: 1,
+        explanation: "De Berlijnse Muur viel op 9 november 1989."
+    },
+    {
+        category: "Geschiedenis", difficulty: "Easy",
+        question: "Wie was de eerste mens op de maan?",
+        answers: ["Buzz Aldrin", "Neil Armstrong", "Yuri Gagarin", "Michael Collins"],
+        correct: 1,
+        explanation: "Neil Armstrong zette in 1969 als eerste mens voet op de maan."
+    },
+    {
+        category: "Geschiedenis", difficulty: "Easy",
+        question: "Welke oude beschaving bouwde de piramides van Gizeh?",
+        answers: ["Romeinen", "Grieken", "Egyptenaren", "Vikingen"],
+        correct: 2,
+        explanation: "De piramides werden gebouwd in het oude Egypte."
+    },
+    {
+        category: "Geschiedenis", difficulty: "Easy",
+        question: "Wie was de eerste koning van Nederland?",
+        answers: ["Willem I", "Willem II", "Willem III", "Lodewijk Napoleon"],
+        correct: 0,
+        explanation: "Willem I werd koning in 1815."
+    },
+    {
+        category: "Geschiedenis", difficulty: "Easy",
+        question: "In welk jaar begon de Tweede Wereldoorlog?",
+        answers: ["1918", "1939", "1940", "1945"],
+        correct: 1,
+        explanation: "De oorlog begon in Europa met de Duitse inval in Polen in 1939."
+    },
+
+    // GESCHIEDENIS - MEDIUM
+
+    {
+        category: "Geschiedenis", difficulty: "Medium",
+        question: "Wie was de eerste Romeinse keizer?",
+        answers: ["Julius Caesar", "Nero", "Augustus", "Marcus Aurelius"],
+        correct: 2,
+        explanation: "Augustus werd de eerste Romeinse keizer in 27 v.Chr."
+    },
+    {
+        category: "Geschiedenis", difficulty: "Medium",
+        question: "In welk jaar vond de Franse Revolutie plaats?",
+        answers: ["1776", "1789", "1815", "1848"],
+        correct: 1,
+        explanation: "De Franse Revolutie begon in 1789."
+    },
+    {
+        category: "Geschiedenis", difficulty: "Medium",
+        question: "Welke ontdekkingsreiziger bereikte in 1492 Amerika?",
+        answers: ["Vasco da Gama", "Marco Polo", "Christoffel Columbus", "Ferdinand Magellaan"],
+        correct: 2,
+        explanation: "Columbus bereikte in 1492 het Caribisch gebied."
+    },
+    {
+        category: "Geschiedenis", difficulty: "Medium",
+        question: "Welke stad was de hoofdstad van het Byzantijnse Rijk?",
+        answers: ["Rome", "Athene", "Constantinopel", "Alexandrië"],
+        correct: 2,
+        explanation: "Constantinopel is het huidige Istanbul."
+    },
+    {
+        category: "Geschiedenis", difficulty: "Medium",
+        question: "Wie was de Britse premier tijdens het grootste deel van de Tweede Wereldoorlog?",
+        answers: ["Neville Chamberlain", "Winston Churchill", "Clement Attlee", "Anthony Eden"],
+        correct: 1,
+        explanation: "Churchill was premier van 1940 tot 1945."
+    },
+
+    // GESCHIEDENIS - HARD
+
+    {
+        category: "Geschiedenis", difficulty: "Hard",
+        question: "In welk jaar werd het Verdrag van Versailles ondertekend?",
+        answers: ["1918", "1919", "1920", "1921"],
+        correct: 1,
+        explanation: "Het verdrag werd ondertekend op 28 juni 1919."
+    },
+    {
+        category: "Geschiedenis", difficulty: "Hard",
+        question: "Welke dynastie bouwde een groot deel van de Chinese Muur in zijn bekende vorm?",
+        answers: ["Han", "Tang", "Ming", "Qing"],
+        correct: 2,
+        explanation: "Veel van het huidige zichtbare muurwerk stamt uit de Ming-dynastie."
+    },
+    {
+        category: "Geschiedenis", difficulty: "Hard",
+        question: "Wie was de laatste tsaar van Rusland?",
+        answers: ["Alexander II", "Alexander III", "Nicolaas II", "Peter III"],
+        correct: 2,
+        explanation: "Nicolaas II deed in 1917 afstand van de troon."
+    },
+    {
+        category: "Geschiedenis", difficulty: "Hard",
+        question: "Welke vrede beëindigde de Dertigjarige Oorlog?",
+        answers: ["Vrede van Utrecht", "Vrede van Westfalen", "Vrede van Parijs", "Vrede van Wenen"],
+        correct: 1,
+        explanation: "De Vrede van Westfalen werd gesloten in 1648."
+    },
+    {
+        category: "Geschiedenis", difficulty: "Hard",
+        question: "Welke Nederlandse admiraal leidde de Tocht naar Chatham?",
+        answers: ["Michiel de Ruyter", "Maarten Tromp", "Piet Hein", "Witte de With"],
+        correct: 0,
+        explanation: "De Ruyter leidde de succesvolle aanval in 1667."
+    },
+
+    // PROGRAMMEREN - EASY
+
+    {
+        category: "Programmeren", difficulty: "Easy",
+        question: "Welke taal wordt veel gebruikt om webpagina's interactief te maken?",
+        answers: ["SQL", "JavaScript", "HTML", "CSS"],
+        correct: 1,
+        explanation: "JavaScript voegt interactie en dynamiek toe aan websites."
+    },
+    {
+        category: "Programmeren", difficulty: "Easy",
+        question: "Waar staat HTML voor?",
+        answers: [
+            "HyperText Markup Language",
+            "HighText Machine Language",
+            "HyperTransfer Main Link",
+            "Home Tool Markup Language"
+        ],
+        correct: 0,
+        explanation: "HTML staat voor HyperText Markup Language."
+    },
+    {
+        category: "Programmeren", difficulty: "Easy",
+        question: "Welke extensie heeft een standaard JavaScript-bestand?",
+        answers: [".html", ".css", ".js", ".php"],
+        correct: 2,
+        explanation: "JavaScript-bestanden gebruiken de extensie .js."
+    },
+    {
+        category: "Programmeren", difficulty: "Easy",
+        question: "Wat gebruik je in CSS om de tekstkleur te wijzigen?",
+        answers: ["font", "color", "text-style", "background"],
+        correct: 1,
+        explanation: "De CSS-eigenschap color bepaalt de tekstkleur."
+    },
+    {
+        category: "Programmeren", difficulty: "Easy",
+        question: "Wat betekent de afkorting IDE?",
+        answers: [
+            "Integrated Development Environment",
+            "Internet Data Engine",
+            "Internal Design Editor",
+            "Integrated Debug Extension"
+        ],
+        correct: 0,
+        explanation: "Een IDE is een geïntegreerde ontwikkelomgeving."
+    },
+
+    // PROGRAMMEREN - MEDIUM
+
+    {
+        category: "Programmeren", difficulty: "Medium",
+        question: "Wat is de uitkomst van 5 % 2 in JavaScript?",
+        answers: ["0", "1", "2", "2.5"],
+        correct: 1,
+        explanation: "De modulo-operator geeft de rest na deling. Die is hier 1."
+    },
+    {
+        category: "Programmeren", difficulty: "Medium",
+        question: "Welke SQL-opdracht haalt gegevens uit een tabel op?",
+        answers: ["INSERT", "UPDATE", "SELECT", "DELETE"],
+        correct: 2,
+        explanation: "SELECT wordt gebruikt om gegevens op te halen."
+    },
+    {
+        category: "Programmeren", difficulty: "Medium",
+        question: "Wat retourneert typeof [] in JavaScript?",
+        answers: ["array", "list", "object", "undefined"],
+        correct: 2,
+        explanation: "Arrays zijn in JavaScript een speciaal type object."
+    },
+    {
+        category: "Programmeren", difficulty: "Medium",
+        question: "Waarvoor wordt Git voornamelijk gebruikt?",
+        answers: [
+            "Databasebeheer",
+            "Versiebeheer",
+            "Styling",
+            "Hosting"
+        ],
+        correct: 1,
+        explanation: "Git houdt wijzigingen in broncode bij."
+    },
+    {
+        category: "Programmeren", difficulty: "Medium",
+        question: "Wat doet een foreign key in een relationele database?",
+        answers: [
+            "Versleutelt gegevens",
+            "Verbindt tabellen",
+            "Verwijdert dubbele records",
+            "Sorteert kolommen"
+        ],
+        correct: 1,
+        explanation: "Een foreign key legt een relatie tussen tabellen."
+    },
+
+    // PROGRAMMEREN - HARD
+
+    {
+        category: "Programmeren", difficulty: "Hard",
+        question: "Wat is de tijdcomplexiteit van binary search?",
+        answers: ["O(n)", "O(n²)", "O(log n)", "O(1)"],
+        correct: 2,
+        explanation: "Binary search halveert de zoekruimte bij iedere stap."
+    },
+    {
+        category: "Programmeren", difficulty: "Hard",
+        question: "Wat is het verschil tussen == en === in JavaScript?",
+        answers: [
+            "Geen verschil",
+            "=== controleert ook het type",
+            "== controleert ook het type",
+            "=== werkt alleen met strings"
+        ],
+        correct: 1,
+        explanation: "=== vergelijkt waarde en datatype zonder typeconversie."
+    },
+    {
+        category: "Programmeren", difficulty: "Hard",
+        question: "Wat is een race condition?",
+        answers: [
+            "Een syntaxfout",
+            "Een fout door afhankelijkheid van timing",
+            "Een geheugenlek",
+            "Een database-index"
+        ],
+        correct: 1,
+        explanation: "Bij een race condition beïnvloedt de timing van processen het resultaat."
+    },
+    {
+        category: "Programmeren", difficulty: "Hard",
+        question: "Wat is het doel van database-normalisatie?",
+        answers: [
+            "Meer tabellen zonder relaties",
+            "Redundantie en inconsistentie verminderen",
+            "Queries altijd sneller maken",
+            "Gegevens versleutelen"
+        ],
+        correct: 1,
+        explanation: "Normalisatie structureert gegevens om onnodige duplicatie te voorkomen."
+    },
+    {
+        category: "Programmeren", difficulty: "Hard",
+        question: "Welke HTTP-statuscode betekent 'Not Found'?",
+        answers: ["200", "301", "403", "404"],
+        correct: 3,
+        explanation: "HTTP 404 betekent dat de gevraagde resource niet gevonden is."
+    },
+
+    // FILMS - EASY
+
+    {
+        category: "Films", difficulty: "Easy",
+        question: "Welke filmreeks bevat Darth Vader?",
+        answers: ["Star Trek", "Star Wars", "Dune", "Avatar"],
+        correct: 1,
+        explanation: "Darth Vader is een van de bekendste personages uit Star Wars."
+    },
+    {
+        category: "Films", difficulty: "Easy",
+        question: "Hoe heet de cowboy uit Toy Story?",
+        answers: ["Buzz", "Woody", "Andy", "Rex"],
+        correct: 1,
+        explanation: "Woody is de cowboypop uit Toy Story."
+    },
+    {
+        category: "Films", difficulty: "Easy",
+        question: "Welke kleur heeft Shrek?",
+        answers: ["Blauw", "Groen", "Rood", "Geel"],
+        correct: 1,
+        explanation: "Shrek is een groene oger."
+    },
+    {
+        category: "Films", difficulty: "Easy",
+        question: "In welke film komt een clownvis genaamd Nemo voor?",
+        answers: ["Shark Tale", "Finding Nemo", "Madagascar", "Ice Age"],
+        correct: 1,
+        explanation: "Finding Nemo verscheen in 2003."
+    },
+    {
+        category: "Films", difficulty: "Easy",
+        question: "Welke acteur speelt Jack in Titanic?",
+        answers: ["Brad Pitt", "Tom Cruise", "Leonardo DiCaprio", "Matt Damon"],
+        correct: 2,
+        explanation: "Leonardo DiCaprio speelt Jack Dawson."
+    },
+
+    // FILMS - MEDIUM
+
+    {
+        category: "Films", difficulty: "Medium",
+        question: "Wie regisseerde Pulp Fiction?",
+        answers: ["Steven Spielberg", "Quentin Tarantino", "Martin Scorsese", "Christopher Nolan"],
+        correct: 1,
+        explanation: "Quentin Tarantino regisseerde Pulp Fiction uit 1994."
+    },
+    {
+        category: "Films", difficulty: "Medium",
+        question: "Welke acteur speelt Tony Stark in het Marvel Cinematic Universe?",
+        answers: ["Chris Evans", "Chris Hemsworth", "Robert Downey Jr.", "Mark Ruffalo"],
+        correct: 2,
+        explanation: "Robert Downey Jr. speelt Iron Man/Tony Stark."
+    },
+    {
+        category: "Films", difficulty: "Medium",
+        question: "Welke film won de Oscar voor beste film in 1995?",
+        answers: ["Forrest Gump", "Pulp Fiction", "The Shawshank Redemption", "Speed"],
+        correct: 0,
+        explanation: "Forrest Gump won de Oscar voor beste film tijdens de ceremonie van 1995."
+    },
+    {
+        category: "Films", difficulty: "Medium",
+        question: "Hoe heet de fictieve stad in Batman?",
+        answers: ["Metropolis", "Gotham City", "Central City", "Star City"],
+        correct: 1,
+        explanation: "Batman beschermt Gotham City."
+    },
+    {
+        category: "Films", difficulty: "Medium",
+        question: "Welke acteur speelt de hoofdpersoon in The Matrix?",
+        answers: ["Keanu Reeves", "Tom Hanks", "Christian Bale", "Hugh Jackman"],
+        correct: 0,
+        explanation: "Keanu Reeves speelt Neo."
+    },
+
+    // FILMS - HARD
+
+    {
+        category: "Films", difficulty: "Hard",
+        question: "Welke film won als eerste niet-Engelstalige film de Oscar voor beste film?",
+        answers: ["Roma", "Parasite", "Crouching Tiger, Hidden Dragon", "Amour"],
+        correct: 1,
+        explanation: "Parasite won de prijs in 2020."
+    },
+    {
+        category: "Films", difficulty: "Hard",
+        question: "Wie componeerde de muziek voor de film Interstellar?",
+        answers: ["John Williams", "Hans Zimmer", "Howard Shore", "Danny Elfman"],
+        correct: 1,
+        explanation: "Hans Zimmer componeerde de soundtrack van Interstellar."
+    },
+    {
+        category: "Films", difficulty: "Hard",
+        question: "Wat was de eerste lange animatiefilm van Disney?",
+        answers: ["Pinocchio", "Bambi", "Snow White and the Seven Dwarfs", "Fantasia"],
+        correct: 2,
+        explanation: "Sneeuwwitje en de zeven dwergen verscheen in 1937."
+    },
+    {
+        category: "Films", difficulty: "Hard",
+        question: "Welke regisseur maakte de film 2001: A Space Odyssey?",
+        answers: ["Ridley Scott", "Stanley Kubrick", "George Lucas", "James Cameron"],
+        correct: 1,
+        explanation: "Stanley Kubrick regisseerde de film uit 1968."
+    },
+    {
+        category: "Films", difficulty: "Hard",
+        question: "In welk jaar verscheen de originele Blade Runner?",
+        answers: ["1979", "1982", "1985", "1989"],
+        correct: 1,
+        explanation: "Blade Runner verscheen in 1982."
+    }
+];
+
+// ==========================================
+// GAME STATE
+// ==========================================
+
+let playerCount = 1;
+let players = [];
+let questions = [];
+let currentQuestionIndex = 0;
+let currentPlayerIndex = 0;
+let answered = false;
+
+let selectedCategories = [
+    "Sport",
+    "Geschiedenis",
+    "Programmeren",
+    "Films"
+];
+
+let selectedDifficulty = "Easy";
+
+let timeLeft = TIME_PER_QUESTION;
+let timerInterval = null;
+let autoNextTimeout = null;
+let gameActive = false;
+
+let currentRecordKey = "";
+let currentRecord = 0;
+
+// ==========================================
+// ELEMENTS
+// ==========================================
+
+const setupScreen = document.getElementById("setupScreen");
+const quizScreen = document.getElementById("quizScreen");
+const resultScreen = document.getElementById("resultScreen");
+
+const playerInputs = document.getElementById("playerInputs");
+const playerOptions = document.querySelectorAll(".player-option");
+const difficultyOptions = document.querySelectorAll(".difficulty-option");
+
+const startQuizButton = document.getElementById("startQuizButton");
+const nextButton = document.getElementById("nextButton");
+const restartButton = document.getElementById("restartButton");
+
+const questionNumber = document.getElementById("questionNumber");
+const totalQuestions = document.getElementById("totalQuestions");
+const progressFill = document.getElementById("progressFill");
+
+const currentPlayerName = document.getElementById("currentPlayerName");
+const scoreboard = document.getElementById("scoreboard");
+
+const categoryBadge = document.getElementById("categoryBadge");
+const questionText = document.getElementById("questionText");
+const questionCard = document.getElementById("questionCard");
+const answersContainer = document.getElementById("answers");
+
+const feedback = document.getElementById("feedback");
+const feedbackTitle = document.getElementById("feedbackTitle");
+const feedbackText = document.getElementById("feedbackText");
+
+const timerValue = document.getElementById("timerValue");
+const timerFill = document.getElementById("timerFill");
+const timerPanel = document.getElementById("timerPanel");
+
+// ==========================================
+// LOCAL STORAGE - HIGHSCORES
+// ==========================================
+
+function loadRecords() {
+    try {
+        return JSON.parse(
+            localStorage.getItem(RECORD_STORAGE_KEY)
+        ) || {};
+    } catch {
+        return {};
+    }
+}
+
+function saveRecords(records) {
+    localStorage.setItem(
+        RECORD_STORAGE_KEY,
+        JSON.stringify(records)
+    );
+}
+
+function createRecordKey() {
+    const categories = [...selectedCategories].sort().join("_");
+
+    return `${categories}_${selectedDifficulty}`;
+}
+
+function updateSetupRecord() {
+    const key = createRecordKey();
+    const records = loadRecords();
+    const record = records[key];
+
+    document.getElementById("setupRecord").textContent =
+        record
+            ? `${record.score}/${record.total} punten`
+            : "Nog geen record";
+}
+
+// ==========================================
+// SETUP - PLAYER COUNT
+// ==========================================
+
+playerOptions.forEach(button => {
+    button.addEventListener("click", () => {
+        playerCount = Number(button.dataset.count);
+
+        playerOptions.forEach(option => {
+            option.classList.toggle(
+                "active",
+                option === button
+            );
+        });
+
+        renderPlayerInputs();
+    });
+});
+
+function renderPlayerInputs() {
+    playerInputs.innerHTML = "";
+
+    for (let i = 0; i < playerCount; i++) {
+        const input = document.createElement("input");
+
+        input.className = "player-input";
+        input.type = "text";
+        input.maxLength = 20;
+        input.placeholder = `Naam speler ${i + 1}`;
+        input.value = playerCount === 1 ? "Speler 1" : "";
+
+        playerInputs.appendChild(input);
+    }
+}
+
+// ==========================================
+// SETUP - CATEGORIES
+// ==========================================
+
+document.querySelectorAll(".category-option").forEach(option => {
+    const checkbox = option.querySelector("input");
+
+    checkbox.addEventListener("change", () => {
+        option.classList.toggle("selected", checkbox.checked);
+
+        selectedCategories = Array.from(
+            document.querySelectorAll(
+                ".category-option input:checked"
+            )
+        ).map(input => input.value);
+
+        updateSetupRecord();
+    });
+});
+
+// ==========================================
+// SETUP - DIFFICULTY
+// ==========================================
+
+difficultyOptions.forEach(button => {
+    button.addEventListener("click", () => {
+        selectedDifficulty = button.dataset.level;
+
+        difficultyOptions.forEach(option => {
+            option.classList.toggle(
+                "active",
+                option === button
+            );
+        });
+
+        updateSetupRecord();
+    });
+});
+
+// ==========================================
+// SHUFFLE
+// ==========================================
+
+function shuffleArray(array) {
+    const shuffled = [...array];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [shuffled[i], shuffled[j]] =
+            [shuffled[j], shuffled[i]];
+    }
+
+    return shuffled;
+}
+
+// ==========================================
+// PREPARE QUESTIONS
+// ==========================================
+
+function prepareQuestions() {
+    const availableQuestions = questionBank.filter(question =>
+        selectedCategories.includes(question.category) &&
+        question.difficulty === selectedDifficulty
+    );
+
+    if (availableQuestions.length === 0) {
+        alert("Er zijn geen vragen beschikbaar voor deze selectie.");
+        return false;
+    }
+
+    questions = shuffleArray(availableQuestions)
+        .slice(0, QUESTIONS_PER_GAME)
+        .map(question => {
+            const answerOptions = question.answers.map(
+                (answer, index) => ({
+                    text: answer,
+                    correct: index === question.correct
+                })
+            );
+
+            return {
+                ...question,
+                shuffledAnswers: shuffleArray(answerOptions)
+            };
+        });
+
+    return true;
+}
+
+// ==========================================
+// START GAME
+// ==========================================
+
+function startGame() {
+    if (selectedCategories.length === 0) {
+        alert("Selecteer minimaal één categorie.");
+        return;
+    }
+
+    const inputs = playerInputs.querySelectorAll("input");
+
+    players = Array.from(inputs).map((input, index) => ({
+        name: input.value.trim() || `Speler ${index + 1}`,
+        score: 0
+    }));
+
+    if (!prepareQuestions()) return;
+
+    currentQuestionIndex = 0;
+    currentPlayerIndex = 0;
+    answered = false;
+
+    currentRecordKey = createRecordKey();
+
+    const records = loadRecords();
+    currentRecord = records[currentRecordKey]?.score || 0;
+
+    setupScreen.classList.add("hidden");
+    resultScreen.classList.add("hidden");
+    quizScreen.classList.remove("hidden");
+
+    totalQuestions.textContent = questions.length;
+
+    renderQuestion();
+}
+
+// ==========================================
+// TIMER
+// ==========================================
+
+function stopTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+}
+
+function startTimer() {
+    stopTimer();
+
+    timeLeft = TIME_PER_QUESTION;
+    updateTimerDisplay();
+
+    timerInterval = setInterval(() => {
+        timeLeft--;
+
+        updateTimerDisplay();
+
+        if (timeLeft <= 0) {
+            handleTimeout();
+        }
+    }, 1000);
+}
+
+function updateTimerDisplay() {
+    timerValue.textContent = timeLeft;
+
+    const percentage =
+        (timeLeft / TIME_PER_QUESTION) * 100;
+
+    timerFill.style.width = percentage + "%";
+
+    const warning = timeLeft <= 10;
+
+    timerPanel.classList.toggle("warning", warning);
+    timerFill.classList.toggle("warning", warning);
+}
+
+function handleTimeout() {
+    if (answered) return;
+
+    answered = true;
+    stopTimer();
+
+    const question = questions[currentQuestionIndex];
+
+    const answerButtons =
+        answersContainer.querySelectorAll(".answer-button");
+
+    answerButtons.forEach((button, index) => {
+        button.disabled = true;
+
+        if (question.shuffledAnswers[index].correct) {
+            button.classList.add("correct");
+        }
+    });
+
+    feedback.className = "feedback show timeout";
+
+    feedbackTitle.textContent = "⏰ Tijd is om!";
+
+    const correctAnswer = question.shuffledAnswers.find(
+        answer => answer.correct
+    );
+
+    feedbackText.textContent =
+        `Geen antwoord op tijd. Het juiste antwoord was: ` +
+        `${correctAnswer.text}. Je krijgt geen punt.`;
+
+    showNextButton();
+
+    // Automatisch naar volgende vraag na korte feedback
+    autoNextTimeout = setTimeout(() => {
+        if (answered && gameActive) {
+            nextQuestion();
+        }
+    }, 1800);
+}
+
+// ==========================================
+// TIMER CLEANUP
+// ==========================================
+
+function clearAutoNext() {
+    clearTimeout(autoNextTimeout);
+    autoNextTimeout = null;
+}
+
+// ==========================================
+// SCOREBOARD
+// ==========================================
+
+function renderScoreboard() {
+    scoreboard.innerHTML = "";
+
+    players.forEach((player, index) => {
+        const item = document.createElement("div");
+
+        item.className = "score-item";
+
+        if (index === currentPlayerIndex) {
+            item.classList.add("current");
+        }
+
+        const name = document.createElement("div");
+        name.className = "score-name";
+        name.textContent = player.name;
+
+        const value = document.createElement("div");
+        value.className = "score-value";
+        value.textContent = `${player.score}/${questions.length}`;
+
+        item.append(name, value);
+        scoreboard.appendChild(item);
+    });
+}
+
+// ==========================================
+// RENDER QUESTION
+// ==========================================
+
+function renderQuestion() {
+    clearAutoNext();
+
+    answered = false;
+    const question = questions[currentQuestionIndex];
+
+    questionNumber.textContent = currentQuestionIndex + 1;
+
+    progressFill.style.width =
+        `${(currentQuestionIndex / questions.length) * 100}%`;
+
+    currentPlayerName.textContent =
+        players[currentPlayerIndex].name;
+
+    categoryBadge.textContent =
+        question.category + " · " + selectedDifficulty;
+
+    questionText.textContent = question.question;
+
+    feedback.className = "feedback";
+    feedbackTitle.textContent = "";
+    feedbackText.textContent = "";
+
+    nextButton.classList.remove("show");
+
+    renderScoreboard();
+    renderAnswers(question);
+
+    questionCard.style.animation = "none";
+    void questionCard.offsetWidth;
+    questionCard.style.animation = "fadeIn .35s ease";
+
+    startTimer();
+}
+
+// ==========================================
+// RENDER ANSWERS
+// ==========================================
+
+function renderAnswers(question) {
+    answersContainer.innerHTML = "";
+
+    const letters = ["A", "B", "C", "D"];
+
+    question.shuffledAnswers.forEach((answer, index) => {
+        const button = document.createElement("button");
+
+        button.className = "answer-button";
+
+        const letter = document.createElement("span");
+        letter.className = "answer-letter";
+        letter.textContent = letters[index];
+
+        const text = document.createElement("span");
+        text.textContent = answer.text;
+
+        button.append(letter, text);
+
+        button.addEventListener("click", () => {
+            selectAnswer(index);
+        });
+
+        answersContainer.appendChild(button);
+    });
+}
+
+// ==========================================
+// SELECT ANSWER
+// ==========================================
+
+function selectAnswer(selectedIndex) {
+    if (answered) return;
+
+    answered = true;
+    stopTimer();
+    clearAutoNext();
+
+    const question = questions[currentQuestionIndex];
+    const selectedAnswer = question.shuffledAnswers[selectedIndex];
+
+    const answerButtons =
+        answersContainer.querySelectorAll(".answer-button");
+
+    const isCorrect = selectedAnswer.correct;
+
+    if (isCorrect) {
+        players[currentPlayerIndex].score++;
+    }
+
+    answerButtons.forEach((button, index) => {
+        button.disabled = true;
+
+        if (question.shuffledAnswers[index].correct) {
+            button.classList.add("correct");
+        } else if (index === selectedIndex) {
+            button.classList.add("wrong");
+        }
+    });
+
+    feedback.className = isCorrect
+        ? "feedback show correct"
+        : "feedback show wrong";
+
+    if (isCorrect) {
+        feedbackTitle.textContent = "🎉 Correct! Goed gedaan!";
+        feedbackText.textContent =
+            `+1 punt voor ${players[currentPlayerIndex].name}. ` +
+            question.explanation;
+    } else {
+        const correctAnswer = question.shuffledAnswers.find(
+            answer => answer.correct
+        );
+
+        feedbackTitle.textContent = "❌ Helaas, dat is fout!";
+        feedbackText.textContent =
+            `Het juiste antwoord was: ${correctAnswer.text}. ` +
+            question.explanation;
+    }
+
+    renderScoreboard();
+    showNextButton();
+}
+
+// ==========================================
+// NEXT BUTTON
+// ==========================================
+
+function showNextButton() {
+    nextButton.textContent =
+        currentQuestionIndex === questions.length - 1
+            ? "Bekijk de resultaten →"
+            : "Volgende vraag →";
+
+    nextButton.classList.add("show");
+}
+
+function nextQuestion() {
+    if (!answered) return;
+
+    clearAutoNext();
+    stopTimer();
+
+    if (currentQuestionIndex === questions.length - 1) {
+        finishGame();
+        return;
+    }
+
+    currentQuestionIndex++;
+
+    currentPlayerIndex =
+        (currentPlayerIndex + 1) % players.length;
+
+    renderQuestion();
+}
+
+// ==========================================
+// SAVE HIGHSCORE
+// ==========================================
+
+function saveHighscore(totalScore) {
+    const records = loadRecords();
+
+    const oldRecord = records[currentRecordKey]?.score || 0;
+    const isNewRecord = totalScore > oldRecord;
+
+    if (isNewRecord) {
+        records[currentRecordKey] = {
+            score: totalScore,
+            total: questions.length,
+            date: new Date().toLocaleDateString("nl-NL")
+        };
+
+        saveRecords(records);
+    }
+
+    return isNewRecord;
+}
+
+// ==========================================
+// FINISH GAME
+// ==========================================
+
+function finishGame() {
+    gameActive = false;
+
+    stopTimer();
+    clearAutoNext();
+
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.remove("hidden");
+
+    const sortedPlayers = [...players].sort(
+        (a, b) => b.score - a.score
+    );
+
+    const highestScore = sortedPlayers[0].score;
+    const totalScore = players.reduce(
+        (sum, player) => sum + player.score,
+        0
+    );
+
+    const winners = sortedPlayers.filter(
+        player => player.score === highestScore
+    );
+
+    const isSinglePlayer = players.length === 1;
+    const isDraw = winners.length > 1;
+
+    // Highscore is the total score for multiplayer games.
+    const recordScore = isSinglePlayer
+        ? totalScore
+        : totalScore;
+
+    const isNewRecord = saveHighscore(recordScore);
+
+    document.getElementById("newRecordBadge")
+        .classList.toggle("hidden", !isNewRecord);
+
+    if (isSinglePlayer) {
+        document.getElementById("trophy").textContent =
+            highestScore >= 8 ? "🏆" : "🎯";
+
+        document.getElementById("resultTitle").textContent =
+            "Quiz voltooid!";
+
+        document.getElementById("resultSubtitle").textContent =
+            "Hoe goed ken jij de wereld?";
+
+        document.getElementById("finalScore").textContent =
+            `${totalScore}/${questions.length}`;
+
+        document.getElementById("finalScoreLabel").textContent =
+            "Jouw eindscore";
+
+        document.getElementById("resultMessage").textContent =
+            highestScore === questions.length
+                ? "Perfecte score! Jij bent een echte quizkampioen! 🏆"
+                : highestScore >= 7
+                    ? "Fantastisch gedaan! Je hebt veel kennis! 🔥"
+                    : highestScore >= 5
+                        ? "Netjes gedaan! Er valt altijd iets te leren."
+                        : "Blijf oefenen. De volgende quiz wordt beter!";
+
+    } else {
+        document.getElementById("trophy").textContent =
+            isDraw ? "🤝" : "🏆";
+
+        document.getElementById("resultTitle").textContent =
+            isDraw ? "Gelijkspel!" : `${winners[0].name} wint!`;
+
+        document.getElementById("resultSubtitle").textContent =
+            "Dit is het eindklassement.";
+
+        document.getElementById("finalScore").textContent =
+            `${totalScore}/${questions.length}`;
+
+        document.getElementById("finalScoreLabel").textContent =
+            "Totaal aantal punten van alle spelers";
+
+        document.getElementById("resultMessage").textContent =
+            isDraw
+                ? "Wat een spannende strijd! Jullie zijn gelijk geëindigd."
+                : "Gefeliciteerd met de overwinning! 🎉";
+    }
+
+    // Leaderboard
+    const leaderboard = document.getElementById("leaderboard");
+    leaderboard.innerHTML = "";
+
+    sortedPlayers.forEach((player, index) => {
+        const item = document.createElement("div");
+
+        item.className = "leaderboard-item";
+
+        if (index === 0) {
+            item.classList.add("winner");
+        }
+
+        const left = document.createElement("div");
+        left.className = "leaderboard-left";
+
+        const rank = document.createElement("span");
+        rank.className = "rank";
+        rank.textContent = ["🥇", "🥈", "🥉", "4️⃣"][index];
+
+        const name = document.createElement("span");
+        name.className = "leaderboard-name";
+        name.textContent = player.name;
+
+        const score = document.createElement("span");
+        score.className = "leaderboard-score";
+        score.textContent = `${player.score}/${questions.length}`;
+
+        left.append(rank, name);
+        item.append(left, score);
+
+        leaderboard.appendChild(item);
+    });
+
+    updateSetupRecord();
+}
+
+// ==========================================
+// RESTART
+// ==========================================
+
+function restartGame() {
+    stopTimer();
+    clearAutoNext();
+
+    gameActive = false;
+
+    resultScreen.classList.add("hidden");
+    quizScreen.classList.add("hidden");
+    setupScreen.classList.remove("hidden");
+
+    updateSetupRecord();
+}
+
+// ==========================================
+// EVENT LISTENERS
+// ==========================================
+
+startQuizButton.addEventListener("click", () => {
+    gameActive = true;
+    startGame();
+});
+
+nextButton.addEventListener("click", nextQuestion);
+restartButton.addEventListener("click", restartGame);
+
+// ==========================================
+// INITIALISATIE
+// ==========================================
+
+renderPlayerInputs();
+updateSetupRecord();
+
+</script>
+
+</body>
+</html>
